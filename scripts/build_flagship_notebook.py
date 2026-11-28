@@ -140,9 +140,58 @@ EXPLORATION_EPSILON = 0.05       # 5% de exploração contrafactual para pondera
 IPW_MAX_WEIGHT = 10.0            # Truncamento de variância dos pesos IPW
 ANNUAL_TCO_USD = 12.0 * 4_500.0  # US$ 54.000/ano de TCO operacional estimado
 
-PALETTE = ["#1f4e78", "#d95f02", "#1b9e77", "#7570b3", "#e68a00", "#34495e"]
-sns.set_theme(style="whitegrid", palette=PALETTE)
-plt.rcParams.update({"figure.dpi": 130, "axes.titlesize": 11, "axes.labelsize": 9.5})
+DRACULA = {
+    "bg": "#282a36",
+    "current": "#44475a",
+    "fg": "#f8f8f2",
+    "comment": "#6272a4",
+    "cyan": "#8be9fd",
+    "green": "#50fa7b",
+    "orange": "#ffb86c",
+    "pink": "#ff79c6",
+    "purple": "#bd93f9",
+    "red": "#ff5555",
+    "yellow": "#f1fa8c",
+}
+PALETTE = [
+    DRACULA["purple"],
+    DRACULA["pink"],
+    DRACULA["cyan"],
+    DRACULA["green"],
+    DRACULA["orange"],
+    DRACULA["red"],
+    DRACULA["yellow"],
+]
+sns.set_theme(style="darkgrid", palette=PALETTE)
+plt.rcParams.update(
+    {
+        "figure.dpi": 130,
+        "figure.facecolor": DRACULA["bg"],
+        "axes.facecolor": DRACULA["bg"],
+        "savefig.facecolor": DRACULA["bg"],
+        "savefig.edgecolor": DRACULA["bg"],
+        "axes.edgecolor": DRACULA["comment"],
+        "axes.linewidth": 0.8,
+        "axes.labelcolor": DRACULA["fg"],
+        "axes.titlecolor": DRACULA["fg"],
+        "text.color": DRACULA["fg"],
+        "xtick.color": DRACULA["fg"],
+        "ytick.color": DRACULA["fg"],
+        "grid.color": DRACULA["current"],
+        "grid.alpha": 0.65,
+        "grid.linestyle": "--",
+        "legend.facecolor": DRACULA["current"],
+        "legend.edgecolor": DRACULA["comment"],
+        "legend.labelcolor": DRACULA["fg"],
+        "legend.framealpha": 0.92,
+        "patch.edgecolor": DRACULA["bg"],
+        "axes.titlesize": 11.0,
+        "axes.labelsize": 9.5,
+        "xtick.labelsize": 8.5,
+        "ytick.labelsize": 8.5,
+        "legend.fontsize": 8.5,
+    }
+)
 
 
 def compute_price_installment(loan_amnt, annual_rate, term_months):
@@ -202,11 +251,11 @@ display(breakeven_summary)
 display(pd.DataFrame([compute_sample_size_mde()]))
 
 fig, ax = plt.subplots(figsize=(9.5, 4.0))
-ax.plot(lam_grid * 100, ir_36, lw=2.3, color="#1f4e78", label=f"36 Meses (λ_max = {lmax_36*100:.2f}%)")
-ax.plot(lam_grid * 100, ir_60, lw=2.3, color="#d95f02", label=f"60 Meses (λ_max = {lmax_60*100:.2f}%)")
-ax.axhline(COMMERCIAL_RATE_CAP * 100, color="crimson", ls="--", lw=1.8, label="Teto Comercial (36% a.a.)")
-ax.axvline(lmax_36 * 100, color="#1f4e78", ls=":", alpha=0.8)
-ax.axvline(lmax_60 * 100, color="#d95f02", ls=":", alpha=0.8)
+ax.plot(lam_grid * 100, ir_36, lw=2.3, color="#8be9fd", label=f"36 Meses (λ_max = {lmax_36*100:.2f}%)")
+ax.plot(lam_grid * 100, ir_60, lw=2.3, color="#ffb86c", label=f"60 Meses (λ_max = {lmax_60*100:.2f}%)")
+ax.axhline(COMMERCIAL_RATE_CAP * 100, color="#ff5555", ls="--", lw=1.8, label="Teto Comercial (36% a.a.)")
+ax.axvline(lmax_36 * 100, color="#8be9fd", ls=":", alpha=0.85)
+ax.axvline(lmax_60 * 100, color="#ffb86c", ls=":", alpha=0.85)
 ax.set_ylim(0, 50)
 ax.set_xlabel("Severidade Composta Esperada λ = PD × EAD_ratio × LGD_ratio (% do Principal)")
 ax.set_ylabel("Taxa Mínima Exigida IR_min (% a.a.)")
@@ -361,8 +410,8 @@ sns.kdeplot(
     hue="accepted",
     common_norm=False,
     fill=True,
-    alpha=0.35,
-    palette={0: "#d95f02", 1: "#1f4e78"},
+    alpha=0.40,
+    palette={0: "#ff79c6", 1: "#bd93f9"},
     ax=axes[0],
 )
 axes[0].set_title("Viés de Seleção (Reject Bias): Score de Crédito", fontweight="bold")
@@ -373,9 +422,13 @@ sns.boxplot(
     x="accepted",
     y="dti",
     hue="accepted",
-    palette={0: "#d95f02", 1: "#1f4e78"},
+    palette={0: "#ff79c6", 1: "#bd93f9"},
     legend=False,
     showfliers=False,
+    boxprops={"edgecolor": "#f8f8f2", "linewidth": 1.1},
+    whiskerprops={"color": "#f8f8f2", "linewidth": 1.1},
+    capprops={"color": "#f8f8f2", "linewidth": 1.1},
+    medianprops={"color": "#f1fa8c", "linewidth": 1.8},
     ax=axes[1],
 )
 axes[1].set_xticks([0, 1])
@@ -384,10 +437,10 @@ axes[1].set_title("Endividamento (DTI %) — Recusados vs. Aceitos", fontweight=
 
 mon_idx = ["train_core", "val", "cal", "test_oot", "monitoring_2018", "monitoring_2019", "monitoring_2020_covid"]
 x_p = np.arange(len(mon_idx))
-axes[2].bar(x_p - 0.18, splits_summary_df.loc[mon_idx, "% Maturado"], width=0.35, color="#1f4e78", label="% Contratos Resolvidos")
-axes[2].bar(x_p + 0.18, splits_summary_df.loc[mon_idx, "Default Observado (%)"], width=0.35, color="#d95f02", label="Default Aparente (%)")
+axes[2].bar(x_p - 0.18, splits_summary_df.loc[mon_idx, "% Maturado"], width=0.35, color="#8be9fd", label="% Contratos Resolvidos")
+axes[2].bar(x_p + 0.18, splits_summary_df.loc[mon_idx, "Default Observado (%)"], width=0.35, color="#ffb86c", label="Default Aparente (%)")
 axes[2].set_xticks(x_p)
-axes[2].set_xticklabels(["Train", "Val", "Cal", "Test 2017", "2018", "2019", "2020 COVID"], rotation=28, ha="right")
+axes[2].set_xticklabels(["Train", "Val", "Cal", "Test 2017", "2018", "2019", "2020"], rotation=28, ha="right")
 axes[2].set_title("Armadilha de Censura à Direita (2019–2020)", fontweight="bold")
 axes[2].legend(fontsize=8)
 
@@ -454,15 +507,18 @@ display(iv_table)
 
 fig, axes = plt.subplots(1, 2, figsize=(15.2, 4.2))
 ax2 = axes[0].twinx()
-axes[0].bar(ts_train["ym"], ts_train["volume"], width=22, color="#1f4e78", alpha=0.35, label="Volume Mensal")
-ax2.plot(ts_train["ym"], ts_train["default_pct"], color="#d95f02", lw=2.1, label="Taxa de Default (%)")
-axes[0].axvline(pd.Timestamp("2012-08-01"), color="#1b9e77", ls="--", label="Marco Bridged Schema (2012-08)")
+ax2.grid(False)
+axes[0].bar(ts_train["ym"], ts_train["volume"], width=22, color="#bd93f9", alpha=0.42, label="Volume Mensal")
+ax2.plot(ts_train["ym"], ts_train["default_pct"], color="#ff79c6", lw=2.2, label="Taxa de Default (%)")
+axes[0].axvline(pd.Timestamp("2012-08-01"), color="#50fa7b", ls="--", lw=1.6, label="Marco Bridged Schema (2012-08)")
 axes[0].set_title("Evolução Histórica em D_train (2007–2015) & Quebra de Schema", fontweight="bold")
-axes[0].set_ylabel("Contratos / Mês")
-ax2.set_ylabel("Inadimplência (%)")
+axes[0].set_ylabel("Contratos / Mês", color="#bd93f9")
+axes[0].tick_params(axis="y", colors="#bd93f9")
+ax2.set_ylabel("Inadimplência (%)", color="#ff79c6")
+ax2.tick_params(axis="y", colors="#ff79c6")
 
 iv_plot = iv_table.head(10).iloc[::-1]
-bar_cols = ["#d95f02" if r == "meta_legacy_sub_grade" else "#1f4e78" for r in iv_plot["Atributo"]]
+bar_cols = ["#ffb86c" if r == "meta_legacy_sub_grade" else "#bd93f9" for r in iv_plot["Atributo"]]
 axes[1].barh(iv_plot["Atributo"], iv_plot["Information Value (IV)"], color=bar_cols)
 axes[1].set_title("Top 10 Information Value (Laranja = Benchmark Externo Banido de X)", fontweight="bold")
 axes[1].set_xlabel("Information Value (IV)")
@@ -746,8 +802,8 @@ print(f"Pesos IPW em D_train_core -> min={tr_tree['ipw_weight'].min():.3f} | med
 
 sub_ipw = tr_tree.iloc[::20]
 fig, axes = plt.subplots(1, 2, figsize=(13.8, 4.0))
-sns.histplot(sub_ipw["ipw_weight"], bins=45, color="#1f4e78", kde=True, ax=axes[0])
-axes[0].axvline(1.0, color="crimson", ls="--", label="Peso Uniforme (1,0)")
+sns.histplot(sub_ipw["ipw_weight"], bins=45, color="#bd93f9", edgecolor="#282a36", kde=True, ax=axes[0])
+axes[0].axvline(1.0, color="#ff5555", ls="--", lw=1.8, label="Peso Uniforme (1,0)")
 axes[0].set_title("Distribuição dos Pesos IPW Truncados em D_train_core", fontweight="bold")
 axes[0].legend()
 
@@ -756,8 +812,9 @@ sns.scatterplot(
     x="fico_mean",
     y="ipw_weight",
     hue="default",
-    alpha=0.45,
-    palette={0: "#1f4e78", 1: "#d95f02"},
+    alpha=0.55,
+    edgecolor="none",
+    palette={0: "#8be9fd", 1: "#ff79c6"},
     ax=axes[1],
 )
 axes[1].set_title("Maior Peso IPW Concentrado na Fronteira Subprime (FICO 660–685)", fontweight="bold")
@@ -1033,20 +1090,20 @@ TAU_STAR = float(tau_grid[int(np.nanargmax(pnl_curve))])
 
 fig, axes = plt.subplots(1, 2, figsize=(14.2, 4.1))
 for name, arr, col in [
-    ("Bruto", r_c2, "#7570b3"),
-    ("Platt (Vencedor)", p_c2_platt, "#1b9e77"),
-    ("Isotonic", p_c2_iso, "#d95f02"),
+    ("Bruto", r_c2, "#bd93f9"),
+    ("Platt (Vencedor)", p_c2_platt, "#50fa7b"),
+    ("Isotonic", p_c2_iso, "#ffb86c"),
 ]:
     fp, mp = calibration_curve(y_c2, arr, n_bins=10)
     axes[0].plot(mp, fp, "o-", lw=2.0, color=col, label=name)
-axes[0].plot([0, 1], [0, 1], "k--", label="Ideal")
+axes[0].plot([0, 1], [0, 1], ls="--", lw=1.5, color="#f8f8f2", alpha=0.75, label="Ideal")
 axes[0].set_title("Curvas de Confiabilidade em D_cal Holdout", fontweight="bold")
 axes[0].set_xlabel("PD Predita")
 axes[0].set_ylabel("Frequência Observada")
 axes[0].legend()
 
-axes[1].plot(tau_grid * 100, pnl_curve, lw=2.3, color="#1f4e78")
-axes[1].axvline(TAU_STAR * 100, color="crimson", ls="--", label=f"Limiar Ótimo τ* = {TAU_STAR*100:.1f}%")
+axes[1].plot(tau_grid * 100, pnl_curve, lw=2.3, color="#8be9fd")
+axes[1].axvline(TAU_STAR * 100, color="#ff5555", ls="--", lw=1.8, label=f"Limiar Ótimo τ* = {TAU_STAR*100:.1f}%")
 axes[1].set_title("Otimização Econômica do Limiar de Corte τ* em D_cal", fontweight="bold")
 axes[1].set_xlabel("Corte Máximo de PD Tolerado (%)")
 axes[1].set_ylabel("PnL Realizado Acumulado em D_cal_2 (US$ Milhões)")
@@ -1256,25 +1313,25 @@ ale_dti = compute_1d_ale_inline(tree_oot[FEAT_COLS].iloc[:4000], "dti")
 
 fig, axes = plt.subplots(2, 2, figsize=(15.0, 9.2))
 fp_o, mp_o = calibration_curve(y_oot, pd_oot_cal, n_bins=10)
-axes[0, 0].plot([0, 1], [0, 1], "k--", label="Ideal")
-axes[0, 0].plot(mp_o, fp_o, "o-", color="#1b9e77", lw=2.2, label=f"Champion (ECE = {compute_ece(y_oot, pd_oot_cal):.4f})")
+axes[0, 0].plot([0, 1], [0, 1], ls="--", lw=1.5, color="#f8f8f2", alpha=0.75, label="Ideal")
+axes[0, 0].plot(mp_o, fp_o, "o-", color="#50fa7b", lw=2.2, label=f"Champion (ECE = {compute_ece(y_oot, pd_oot_cal):.4f})")
 fp_g, mp_g = calibration_curve(y_oot, p_oot_b2b, n_bins=10)
-axes[0, 0].plot(mp_g, fp_g, "s--", color="#d95f02", alpha=0.8, label=f"Grade LC B2b (ECE = {compute_ece(y_oot, p_oot_b2b):.4f})")
+axes[0, 0].plot(mp_g, fp_g, "s--", color="#ffb86c", alpha=0.9, label=f"Grade LC B2b (ECE = {compute_ece(y_oot, p_oot_b2b):.4f})")
 axes[0, 0].set_title("Confiabilidade no Holdout OOT 2017 (n = 193.482)", fontweight="bold")
 axes[0, 0].legend()
 
 top12_sh = shap_df.head(12).iloc[::-1]
-axes[0, 1].barh(top12_sh["Feature"], top12_sh["Share_Pct"], color="#1f4e78")
+axes[0, 1].barh(top12_sh["Feature"], top12_sh["Share_Pct"], color="#bd93f9")
 axes[0, 1].set_title("Top 12 Atribuições Globais TreeSHAP (% Share — Máx 17,7%)", fontweight="bold")
 axes[0, 1].set_xlabel("% do |SHAP| Global")
 
-axes[1, 0].plot(ale_fico["mid"], ale_fico["ale_pp"], "o-", lw=2.2, color="#1f4e78")
-axes[1, 0].axhline(0, color="gray", ls=":")
+axes[1, 0].plot(ale_fico["mid"], ale_fico["ale_pp"], "o-", lw=2.2, color="#8be9fd")
+axes[1, 0].axhline(0, color="#6272a4", ls=":", lw=1.4)
 axes[1, 0].set_title("Curva 1D ALE: FICO Médio -> Efeito Marginal em PD (p.p.)", fontweight="bold")
 axes[1, 0].set_xlabel("FICO Médio")
 
-axes[1, 1].plot(ale_dti["mid"], ale_dti["ale_pp"], "s-", lw=2.2, color="#d95f02")
-axes[1, 1].axhline(0, color="gray", ls=":")
+axes[1, 1].plot(ale_dti["mid"], ale_dti["ale_pp"], "s-", lw=2.2, color="#ff79c6")
+axes[1, 1].axhline(0, color="#6272a4", ls=":", lw=1.4)
 axes[1, 1].set_title("Curva 1D ALE: Endividamento DTI (%) -> Efeito Marginal em PD (p.p.)", fontweight="bold")
 axes[1, 1].set_xlabel("DTI (%)")
 
@@ -1384,18 +1441,18 @@ cum_pnl_b2b = np.cumsum(pnl_real_oot[order_b2b]) / 1e6
 opt_k = int(np.argmax(cum_pnl_champ))
 
 fig, axes = plt.subplots(1, 2, figsize=(15.0, 4.4))
-axes[0].plot(cum_pct, cum_pnl_champ, lw=2.4, color="#1b9e77", label="Ordenado por ROI Esperado (Champion Autônomo)")
-axes[0].plot(cum_pct, cum_pnl_b2b, lw=1.9, ls="--", color="#7570b3", label="Ordenado pelo Grade Proprietário LC (B2b)")
-axes[0].axvline(cum_pct[opt_k], color="#d95f02", ls=":", lw=1.8, label=f"Pico Ótimo = {cum_pct[opt_k]:.1f}% (+US$ {cum_pnl_champ[opt_k]:.1f}M)")
-axes[0].axhline(0.0, color="black", lw=0.9)
+axes[0].plot(cum_pct, cum_pnl_champ, lw=2.4, color="#50fa7b", label="Ordenado por ROI Esperado (Champion Autônomo)")
+axes[0].plot(cum_pct, cum_pnl_b2b, lw=1.9, ls="--", color="#bd93f9", label="Ordenado pelo Grade Proprietário LC (B2b)")
+axes[0].axvline(cum_pct[opt_k], color="#f1fa8c", ls=":", lw=1.9, label=f"Pico Ótimo = {cum_pct[opt_k]:.1f}% (+US$ {cum_pnl_champ[opt_k]:.1f}M)")
+axes[0].axhline(0.0, color="#6272a4", lw=1.1, ls="--")
 axes[0].set_title("Fronteira Eficiente de Lucro Líquido Realizado no Holdout 2017", fontweight="bold")
 axes[0].set_xlabel("% da Safra Aprovada")
 axes[0].set_ylabel("PnL Líquido Realizado Acumulado (US$ Milhões)")
 axes[0].legend(fontsize=8.3)
 
 x_r = np.arange(len(rating_breakdown))
-axes[1].bar(x_r - 0.18, rating_breakdown["PD_Predita_Media"], width=0.35, color="#1f4e78", label="PD Média Predita (%)")
-axes[1].bar(x_r + 0.18, rating_breakdown["Default_Real"], width=0.35, color="#d95f02", label="Default Real Observado (%)")
+axes[1].bar(x_r - 0.18, rating_breakdown["PD_Predita_Media"], width=0.35, color="#8be9fd", label="PD Média Predita (%)")
+axes[1].bar(x_r + 0.18, rating_breakdown["Default_Real"], width=0.35, color="#ff79c6", label="Default Real Observado (%)")
 axes[1].set_xticks(x_r)
 axes[1].set_xticklabels(rating_breakdown.index, rotation=18, ha="right")
 axes[1].set_title("Aderência Monotônica por Rating Interno (A -> E) em D_test_oot", fontweight="bold")
@@ -1503,38 +1560,44 @@ fig, axes = plt.subplots(2, 2, figsize=(15.5, 8.6))
 q_labels = quarterly_regime_df.index.tolist()
 xq = np.arange(len(q_labels))
 
-axes[0, 0].bar(xq, quarterly_regime_df["Contratos"] / 1e3, color=["#1f4e78" if not q.startswith("2020") else "#d95f02" for q in q_labels])
+axes[0, 0].bar(xq, quarterly_regime_df["Contratos"] / 1e3, color=["#bd93f9" if not q.startswith("2020") else "#ff5555" for q in q_labels])
 axes[0, 0].set_xticks(xq)
 axes[0, 0].set_xticklabels(q_labels, rotation=35, ha="right")
-axes[0, 0].set_title("1. Colapso Abrupto de Originação nos Lockdowns COVID-19 (Milhares)", fontweight="bold")
+axes[0, 0].set_title("1. Retração Abrupta de Originação em 2020Q2–Q3 (Milhares)", fontweight="bold")
 
-axes[0, 1].plot(xq, quarterly_regime_df["FICO_Medio"], "o-", lw=2.3, color="#1b9e77", label="FICO Médio dos Aprovados")
+axes[0, 1].plot(xq, quarterly_regime_df["FICO_Medio"], "o-", lw=2.3, color="#50fa7b", label="FICO Médio dos Aprovados")
 ax_r = axes[0, 1].twinx()
-ax_r.plot(xq, quarterly_regime_df["Juros_Medios_Pct"], "s--", lw=2.0, color="#7570b3", label="Taxa de Juros Média (%)")
+ax_r.grid(False)
+ax_r.plot(xq, quarterly_regime_df["Juros_Medios_Pct"], "s--", lw=2.0, color="#bd93f9", label="Taxa de Juros Média (%)")
 axes[0, 1].set_xticks(xq)
 axes[0, 1].set_xticklabels(q_labels, rotation=35, ha="right")
-axes[0, 1].set_title("2. Flight-to-Quality na Pandemia: Salto de FICO e Corte de Juros", fontweight="bold")
-axes[0, 1].set_ylabel("FICO Médio", color="#1b9e77")
-ax_r.set_ylabel("Taxa Média (%)", color="#7570b3")
+axes[0, 1].set_title("2. Flight-to-Quality em 2020: Salto de FICO e Corte de Juros", fontweight="bold")
+axes[0, 1].set_ylabel("FICO Médio", color="#50fa7b")
+axes[0, 1].tick_params(axis="y", colors="#50fa7b")
+ax_r.set_ylabel("Taxa Média (%)", color="#bd93f9")
+ax_r.tick_params(axis="y", colors="#bd93f9")
 
-axes[1, 0].plot(xq, quarterly_regime_df["Maturados_Pct"], "o-", lw=2.2, color="#1f4e78", label="% Contratos Já Resolvidos")
-axes[1, 0].plot(xq, quarterly_regime_df["Hardship_Proxy_Pct"], "D-", lw=2.4, color="crimson", label="% Contratos em Hardship (Moratória COVID)")
+axes[1, 0].plot(xq, quarterly_regime_df["Maturados_Pct"], "o-", lw=2.2, color="#8be9fd", label="% Contratos Já Resolvidos")
+axes[1, 0].plot(xq, quarterly_regime_df["Hardship_Proxy_Pct"], "D-", lw=2.4, color="#ff5555", label="% Contratos em Hardship (Acordo / Diferimento)")
 axes[1, 0].set_xticks(xq)
 axes[1, 0].set_xticklabels(q_labels, rotation=35, ha="right")
-axes[1, 0].set_title("3. Censura à Direita vs. Explosão do Proxy Antecedente (Hardship %)", fontweight="bold")
+axes[1, 0].set_title("3. Censura à Direita vs. Disparo do Sinal Antecedente (Hardship %)", fontweight="bold")
 axes[1, 0].legend()
 
-axes[1, 1].plot(xq, quarterly_regime_df["DTI_Medio"], "^-", lw=2.2, color="#e68a00", label="DTI Médio (%)")
+axes[1, 1].plot(xq, quarterly_regime_df["DTI_Medio"], "^-", lw=2.2, color="#ffb86c", label="DTI Médio (%)")
 ax_t = axes[1, 1].twinx()
-ax_t.plot(xq, quarterly_regime_df["Share_60m_Pct"], "v--", lw=2.0, color="#34495e", label="Participação 60 Meses (%)")
+ax_t.grid(False)
+ax_t.plot(xq, quarterly_regime_df["Share_60m_Pct"], "v--", lw=2.0, color="#ff79c6", label="Participação 60 Meses (%)")
 axes[1, 1].set_xticks(xq)
 axes[1, 1].set_xticklabels(q_labels, rotation=35, ha="right")
 axes[1, 1].set_title("4. Alavancagem (DTI) e Mudança Estrutural de Prazo (60m %)", fontweight="bold")
-axes[1, 1].set_ylabel("DTI Médio (%)", color="#e68a00")
-ax_t.set_ylabel("% Prazo 60m", color="#34495e")
+axes[1, 1].set_ylabel("DTI Médio (%)", color="#ffb86c")
+axes[1, 1].tick_params(axis="y", colors="#ffb86c")
+ax_t.set_ylabel("% Prazo 60m", color="#ff79c6")
+ax_t.tick_params(axis="y", colors="#ff79c6")
 
 plt.tight_layout()
-fig.savefig(FIGURES_DIR / "fig08_covid19_quarterly_regime_shift.png", bbox_inches="tight")
+fig.savefig(FIGURES_DIR / "fig08_quarterly_regime_shift.png", bbox_inches="tight")
 plt.show()
 """)
 
@@ -1603,7 +1666,7 @@ Z_ref_lat = pca10.transform(np.nan_to_num(((td_tree[num25].iloc[:10_000] - ref_m
 cohort_drift_rows = []
 scored_cohorts = {}
 
-for c_label, c_df, v_df in [("2018", m18, v18), ("2019", m19, v19), ("2020 COVID", m20, v20)]:
+for c_label, c_df, v_df in [("2018", m18, v18), ("2019", m19, v19), ("2020 (Q1–Q3)", m20, v20)]:
     sub_c = c_df.iloc[::max(1, len(c_df) // 50_000)].reset_index(drop=True)
     sub_v = v_df.iloc[::max(1, len(v_df) // 50_000)].reset_index(drop=True)
     t_c = nb_transformer.transform_tree(sub_c)
@@ -1662,16 +1725,19 @@ drift_summary_tbl = pd.DataFrame(cohort_drift_rows).set_index("Safra")
 display(drift_summary_tbl)
 
 fig, axes = plt.subplots(1, 2, figsize=(14.5, 4.1))
-axes[0].plot(drift_summary_tbl.index, drift_summary_tbl["PCA-MMD²"], "o-", lw=2.4, color="#d95f02", label="PCA-MMD² (Kernel RBF)")
+axes[0].plot(drift_summary_tbl.index, drift_summary_tbl["PCA-MMD²"], "o-", lw=2.4, color="#ffb86c", label="PCA-MMD² (Kernel RBF)")
 ax_s = axes[0].twinx()
-ax_s.plot(drift_summary_tbl.index, drift_summary_tbl["Spot-the-Diff AUC"], "s--", lw=2.2, color="#1f4e78", label="Spot-the-Diff Domain AUC")
-axes[0].set_title("Salto da Deriva Multivariada Latente na Pandemia (2020 COVID)", fontweight="bold")
-axes[0].set_ylabel("PCA-MMD²", color="#d95f02")
-ax_s.set_ylabel("Spot-the-Diff AUC", color="#1f4e78")
+ax_s.grid(False)
+ax_s.plot(drift_summary_tbl.index, drift_summary_tbl["Spot-the-Diff AUC"], "s--", lw=2.2, color="#8be9fd", label="Spot-the-Diff Domain AUC")
+axes[0].set_title("Salto da Deriva Multivariada Latente na Janela 2020 (Q1–Q3)", fontweight="bold")
+axes[0].set_ylabel("PCA-MMD²", color="#ffb86c")
+axes[0].tick_params(axis="y", colors="#ffb86c")
+ax_s.set_ylabel("Spot-the-Diff AUC", color="#8be9fd")
+ax_s.tick_params(axis="y", colors="#8be9fd")
 
 x_d = np.arange(len(drift_summary_tbl))
-axes[1].bar(x_d - 0.18, drift_summary_tbl["Alertas Críticos (FDR+SHAP)"], width=0.35, color="crimson", label="Alertas P1 Escalados (Alto SHAP)")
-axes[1].bar(x_d + 0.18, drift_summary_tbl["Ruídos Suprimidos (Baixo SHAP)"], width=0.35, color="#95a5a6", label="Falsos Alarmes Suprimidos (Anti-Fatigue)")
+axes[1].bar(x_d - 0.18, drift_summary_tbl["Alertas Críticos (FDR+SHAP)"], width=0.35, color="#ff5555", label="Alertas P1 Escalados (Alto SHAP)")
+axes[1].bar(x_d + 0.18, drift_summary_tbl["Ruídos Suprimidos (Baixo SHAP)"], width=0.35, color="#6272a4", label="Falsos Alarmes Suprimidos (Anti-Fatigue)")
 axes[1].set_xticks(x_d)
 axes[1].set_xticklabels(drift_summary_tbl.index)
 axes[1].set_title("Governança Anti-Alert-Fatigue (Benjamini-Yekutieli FDR × SHAP)", fontweight="bold")
@@ -1701,10 +1767,10 @@ max_adwin_diff = max(abs(brier_18_stream[:c].mean() - brier_18_stream[c:].mean()
 print(f"Monitoramento Supervisionado Maturado 2018 (n={n_s:,}): PR-AUC = {average_precision_score(y_18_res, p_18_res):.4f} | ADWIN max |Δ Brier| = {max_adwin_diff:.4f}")
 
 # Despacho Active Learning na safra censurada 2020 COVID (80% Entropia de Shannon + 20% Controle c/ Propensão)
-_, _, _, p_20 = scored_cohorts["2020 COVID"]
+_, _, _, p_20 = scored_cohorts["2020 (Q1–Q3)"]
 ent_20 = -(p_20 * np.log(np.clip(p_20, 1e-9, 1)) + (1 - p_20) * np.log(np.clip(1 - p_20, 1e-9, 1)))
 unc_idx = np.argsort(-ent_20)[:400]
-print(f"Active Learning Queue 2020 COVID (500 contratos p/ auditoria rápida): 400 Incerteza (Entropia média = {ent_20[unc_idx].mean():.4f} ~ máx ln(2)=0.6931) + 100 Controle Aleatório")
+print(f"Active Learning Queue 2020 (500 contratos p/ auditoria rápida): 400 Incerteza (Entropia média = {ent_20[unc_idx].mean():.4f} ~ máx ln(2)=0.6931) + 100 Controle Aleatório")
 
 # Esteira de Continuous Training (CT): 2018H1 Maturado + Replay Buffer Histórico (2012–2015) + Pesos IPW
 m18_res_all = m18[m18["default"].notna()].reset_index(drop=True)
@@ -1758,8 +1824,8 @@ display(ct_comp_df)
 fig, axes = plt.subplots(1, 2, figsize=(13.8, 4.1))
 metrics_plot = ["PR-AUC", "ROC-AUC", "KS"]
 x_m = np.arange(len(metrics_plot))
-axes[0].bar(x_m - 0.18, [ct_comp_df.loc["Champion Original (Avaliado em 2018H2 Recente)", m] for m in metrics_plot], width=0.35, color="#1f4e78", label="Champion (2017)")
-axes[0].bar(x_m + 0.18, [ct_comp_df.loc["Challenger CT (Replay Buffer + IPW em 2018H2) [PROMOVIDO]", m] for m in metrics_plot], width=0.35, color="#1b9e77", label="Challenger CT (Replay + IPW)")
+axes[0].bar(x_m - 0.18, [ct_comp_df.loc["Champion Original (Avaliado em 2018H2 Recente)", m] for m in metrics_plot], width=0.35, color="#bd93f9", label="Champion (2017)")
+axes[0].bar(x_m + 0.18, [ct_comp_df.loc["Challenger CT (Replay Buffer + IPW em 2018H2) [PROMOVIDO]", m] for m in metrics_plot], width=0.35, color="#50fa7b", label="Challenger CT (Replay + IPW)")
 axes[0].set_xticks(x_m)
 axes[0].set_xticklabels(metrics_plot)
 axes[0].set_ylim(0.25, 0.78)
@@ -1769,9 +1835,9 @@ axes[0].legend()
 axes[1].bar(["2018H2 (Ganho Recente)", "Anchor 2017 (Teto <= +0.005)"], [
     ct_comp_df.loc["Challenger CT (Replay Buffer + IPW em 2018H2) [PROMOVIDO]", "Log-Loss"] - ct_comp_df.loc["Champion Original (Avaliado em 2018H2 Recente)", "Log-Loss"],
     ct_comp_df.loc["Challenger CT (Anchor Slice Histórica 2017 — Sem Esquecimento!)", "Log-Loss"] - ct_comp_df.loc["Champion Original (Anchor Slice Histórica 2017)", "Log-Loss"],
-], color=["#1b9e77", "#1f4e78"], width=0.45)
-axes[1].axhline(0.005, color="crimson", ls="--", label="Teto Anti-Esquecimento (+0,005)")
-axes[1].axhline(0.0, color="black", lw=0.9)
+], color=["#50fa7b", "#8be9fd"], width=0.45)
+axes[1].axhline(0.005, color="#ff5555", ls="--", lw=1.8, label="Teto Anti-Esquecimento (+0,005)")
+axes[1].axhline(0.0, color="#6272a4", lw=1.1)
 axes[1].set_title("Variação de Log-Loss (Challenger - Champion): Adaptação vs. Memória", fontweight="bold")
 axes[1].legend()
 plt.tight_layout()

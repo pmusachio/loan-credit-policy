@@ -31,12 +31,12 @@
   },
   "zero_skew_and_latency": {
     "golden_dataset_batch_vs_online_max_abs_diff": 0.0,
-    "single_record_prep_latency_p50_ms": 5.915,
-    "single_record_prep_latency_p99_ms": 6.849,
+    "single_record_prep_latency_p50_ms": 5.812,
+    "single_record_prep_latency_p99_ms": 7.44,
     "sla_p99_budget_respected": true,
     "artifact_path": "models/transform_artifact.joblib",
     "artifact_size_mb": 0.01,
-    "artifact_sha256": "015204912565327b38ab35544d6bcfacbda29efa24a72620359957bd304c9bd8"
+    "artifact_sha256": "a3d30a656e4da0f8902904f0d02f2e5d2ff3fc05292a6669d6dd14aa2a2d6f43"
   },
   "post_transform_parity": {
     "home_ownership_jsd_modern_vs_val": 0.00109,

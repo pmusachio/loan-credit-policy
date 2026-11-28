@@ -1,52 +1,37 @@
-# Política Autônoma de Crédito, Precificação Causal e Resiliência Pós-COVID
+<p align="center">
+  <img src="docs/assets/cover.jpg" alt="Política de Crédito, Precificação Causal e Monitoramento Contínuo" width="100%">
+</p>
 
-[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
-[![Managed by uv](https://img.shields.io/badge/uv-locked%20environment-DE5FE9)](uv.lock)
-[![Cookiecutter DS](https://img.shields.io/badge/Structure-Cookiecutter%20Data%20Science-1f4e78)](Makefile)
-[![CI Status](https://img.shields.io/badge/MLOps-FastAPI%20%7C%20Docker%20%7C%20Prometheus-1b9e77)](deploy/)
+# Política de Crédito, Precificação Causal e Monitoramento Contínuo
 
-Motor autônomo de **concessão de crédito pessoal sem garantia, precificação baseada em risco (*Risk-Based Pricing*) e monitoramento pós-COVID** construído sobre `2,93M` de contratos aceitos e `27,6M` de propostas recusadas do **Lending Club (`2007–2020Q3`)**.
-
-| Carteira Auditada (`OOT 2017`) | Virada de Resultado (`PnL` Realizado) | Autonomia vs. `Grade` Oficial | SLA de Produção & Pós-COVID |
-| :---: | :---: | :---: | :---: |
-| **`US$ 2,71 Bilhões`**<br>`193.482` contratos selados | **`-US$ 137,97M` $\rightarrow$ `+US$ 24,13M`**<br>`+US$ 162,05M` líquidos após TCO | **`+6,42 p.p.` em `PR-AUC`**<br>Zero uso de `grade` / `sub_grade` | **`p99 = 71,7 ms`** (`skew = 0`)<br>`+1,20 p.p.` no *Challenger CT* |
+Sistema de **concessão de crédito pessoal sem garantia, precificação baseada em risco (*Risk-Based Pricing*) e monitoramento longitudinal (`2018–2020Q3`)** construído sobre `2,93M` de contratos aceitos e `27,6M` de propostas recusadas do **Lending Club (`2007–2020Q3`)**.
 
 ---
 
 ## 1. Problema de Negócio e Objetivo
 
-No crédito sem garantia, um único *default* consome a margem de dezenas de bons pagadores. Nosso objetivo é substituir rankings simples de inadimplência e *scores* legados por uma política **100% autônoma** que precifique a perda esperada em dólares e o efeito causal dos juros sobre o cliente:
+No crédito sem garantia, um único *default* consome a margem de dezenas de bons pagadores. Nosso objetivo é substituir rankings simples de inadimplência e *scores* legados por uma política de crédito que precifique a perda esperada e o efeito causal dos juros sobre o cliente:
 
 ```mermaid
 flowchart LR
-    subgraph Falhas["Por Que Motores Comuns Quebram"]
-        F1["Olhar apenas PD"] --> E1["Ignora saldo aberto (EAD) e perda pós-cobrança (LGD)"]
-        F2["Subir juros no escuro"] --> E2["Parcela cara induz seleção adversa e mais default"]
-        F3["Depender de Grade legado"] --> E3["Caixa-preta vulnerável a choques (COVID-19)"]
-    end
-    subgraph Solucao["Nossa Solução Autônoma"]
-        S1["Estima EL = PD × EAD × LGD"] --> S2["Desconta elasticidade causal (Double ML)"]
-        S2 --> S3["Corta cauda inviável (IR_min > 36%) + Adapta sob drift"]
-    end
-    Falhas ==> Solucao
+    A["Score isolado de PD"] --> B["Estima perda completa (PD × EAD × LGD)"]
+    B --> C["Desconta efeito causal dos juros (Double ML)"]
+    C --> D["Define taxa mínima (IR_min) ou recusa (> 36%)"]
 ```
 
 ---
 
 ## 2. Dados, Isolamento Temporal e Achados Exploratórios
 
-Ingerimos via `kagglehub` + `DuckDB` as bases primárias de **Aceitos (`ethon0426/lending-club-20072020q1`)** e **Recusados (`wordsforthewise/lending-club`)**, aplicando corte cronológico com embargos para impedir vazamento de ciclos econômicos futuros:
+Ingerimos via `kagglehub` + `DuckDB` as bases públicas de **Aceitos (`ethon0426/lending-club-20072020q1`)** e **Recusados (`wordsforthewise/lending-club`)**, aplicando corte cronológico com embargos para impedir vazamento de ciclos futuros:
 
 ```mermaid
 flowchart LR
-    RAW["Kaggle Bruto: 2,93M Aceitos + 27,6M Recusados"] --> DAG["Higienização Causal: Remove 43 vazamentos pós-originação e bane Grade"]
-    DAG --> TR["Treino: 2007–2015Q2 (612k)"]
-    TR --> E1["Embargo 1"]
-    E1 --> VA["Validação OOT: 2015Q4–2016Q2 (321k)"]
-    VA --> CA["Calibração D_cal: 2016H2 (184k)"]
-    CA --> E2["Embargo 2"]
-    E2 --> TE["Cofre Teste OOT: 2017 (193k | US$ 2,71B)"]
-    TE --> MO["Produção & COVID-19: 2018Q1–2020Q3"]
+    RAW["Base Bruta (2,93M aceitos + 27,6M recusados)"] --> CLEAN["Higienização pré-originação"]
+    CLEAN --> TR["Treino (2007–2015Q2)"]
+    TR --> VAL["Validação e Calibração (2015Q4–2016)"]
+    VAL --> OOT["Teste Cego OOT (2017)"]
+    OOT --> MON["Monitoramento (2018–2020Q3)"]
 ```
 
 ### O Que os Dados Revelaram (e Mudou Nossa Engenharia)
@@ -55,40 +40,33 @@ flowchart LR
 
 * **Viés severo de seleção:** Propostas recusadas concentram `FICO < 660` e `DTI` extremo $\rightarrow$ treinar só nos aprovados subestima o risco na borda de corte.
 * **Armadilha do prazo longo:** Contratos de `60m` dobram o *default* real frente a `36m` (`17,34%` $\rightarrow$ **`35,35%`**) e amortizam mais devagar.
-* **Censura à direita (*Right-Censoring*):** Em `2020`, **`97,09%`** da safra ainda estava em aberto (`Current` $\neq$ adimplente).
+* **Censura à direita (*Right-Censoring*):** Na janela de monitoramento `2020`, **`97,09%`** da safra ainda estava em aberto (`Current` $\neq$ adimplente).
 
-![Choque Estrutural da Pandemia de COVID-19](reports/figures/fig08_covid19_quarterly_regime_shift.png)
+![Mudança Estrutural de Regime no Monitoramento](reports/figures/fig08_quarterly_regime_shift.png)
 
-* **Ruptura na COVID-19 (`2020Q2`):** Queda **`> 75%`** nas originações, salto defensivo do `FICO` aprovado para **`715–724`** (*flight-to-quality*) e disparo de moratórias (`hardship_flag`) ocultado pela censura temporal.
+* **Mudança brusca de regime (`2020Q2–Q3`):** Retração **`> 75%`** no volume originado, salto defensivo do `FICO` aprovado para **`715–724`** (*flight-to-quality*) e disparo de renegociações/acordos (`hardship_flag`) ocultado pela censura temporal.
 
 ---
 
 ## 3. Preparação e Modelagem: O Que Cada Modelo Responde
 
-Em vez de um único classificador, combinamos pré-processamento *stateless* com **quatro modelos acoplados** — cada um respondendo a uma pergunta financeira específica:
+Em vez de um único classificador, combinamos pré-processamento *stateless* com **quatro modelos acoplados** — cada um respondendo a uma pergunta de negócio específica:
 
 ```mermaid
-flowchart TD
-    IN["Proposta na Originação (65 variáveis válidas)"] --> PREP["Transform Stateless (86 features | skew = 0 | p99 = 6,8 ms)"]
-    REJ["Base de Recusados (27,6M)"] --> IPW["Pesos Contrafactuais IPW (corrige viés de seleção)"]
-    IPW -.-> M1
-
-    PREP --> M1["1. Probabilidade de Quebra (PD): CatBoost + LightGBM + XGBoost Monotônicos + Platt"]
-    PREP --> M2["2. Perda na Cobrança (LGD): Cascade 2 Estágios (Isotonic × Regressão L1)"]
-    PREP --> M3["3. Saldo Exposto (EAD): LightGBM com Perda de Huber"]
-    PREP --> M4["4. Elasticidade ao Preço: Double ML Cross-Fitted (θ = +1,12)"]
-
-    M1 & M2 & M3 & M4 --> EL["Perda Esperada Composta: λ(x, r*) = PD × EAD × LGD"]
-    EL --> IR["Taxa Mínima de Equilíbrio: IR_min"]
+flowchart LR
+    IN["Proposta na Originação"] --> PREP["Features Stateless + Pesos IPW"]
+    PREP --> MOD["Modelos Acoplados (PD + LGD + EAD + Double ML)"]
+    MOD --> EL["Perda Esperada Composta"]
+    EL --> IR["Taxa Mínima Viável (IR_min)"]
 ```
 
-| Escolha Avançada | Pergunta que Resolve | Benefício Direto vs. Abordagem Comum |
+| Componente | Pergunta que Resolve | Benefício Prático vs. Abordagem Comum |
 | :--- | :--- | :--- |
-| **Transform *Stateless* + Flags MNAR** | Como evitar divergência entre treino e API? | Mesma função pura no lote e no endpoint (`0,0` de *skew*); trata ausência de atraso como sinal real, não média. |
-| **Reject Inference (`IPW` Truncado)** | Como corrigir clientes que nunca foram aprovados? | Repondera a fronteira *subprime* (`[0,79; 7,47]`) sem fabricar rótulos falsos e sem alterar `Val`/`Test`. |
-| **Ensemble GBDT Monotônico + Platt** | Qual a `PD` exata em dinheiro (não só ranking)? | Garante `DTI ↑ ⇒ PD ↑` e `FICO ↑ ⇒ PD ↓`, baixa variância OOF e calibração limpa (`ECE = 0,0227`). |
-| **Cascade LGD (2 Estágios) + Huber EAD** | Quanto perdemos quando há recuperação zero (`LGD = 100%`)? | Separa chance de recuperar da quantia recuperada (`MedAE = 0,0706`), superando regressão MSE comum. |
-| **Double Machine Learning (`DML`)** | Subir os juros aumenta quanto o risco do próprio cliente? | Isola confundidores via ortogonalização de Neyman ($\hat{\theta}_{\text{DML}} = +1{,}1239$), evitando espiral de seleção adversa. |
+| **Transform *Stateless* + Flags MNAR** | Como evitar divergência entre treino e produção? | Mesma função pura no lote e na API (`0,0` de *skew*); trata ausência de histórico como sinal real, não média. |
+| **Reject Inference (`IPW` Truncado)** | Como corrigir o viés de quem nunca foi aprovado? | Repondera a fronteira *subprime* (`[0,79; 7,47]`) sem inventar rótulos falsos e sem distorcer `Val`/`Test`. |
+| **Ensemble GBDT Monotônico + Platt** | Qual a chance real de inadimplência (`PD`)? | Garante `DTI ↑ ⇒ PD ↑` e `FICO ↑ ⇒ PD ↓`, com probabilidade calibrada (`ECE = 0,0227`). |
+| **Cascade LGD (2 Estágios) + Huber EAD** | Quanto do saldo se perde quando o contrato quebra? | Separa a chance de recuperar algum valor da quantia recuperada (`MedAE = 0,0706`), superando regressão comum. |
+| **Double Machine Learning (`DML`)** | Subir os juros aumenta quanto o risco do cliente? | Isola confundidores ($\hat{\theta}_{\text{DML}} = +1{,}1239$), evitando espiral de seleção adversa ao reajustar a taxa. |
 
 ![Calibração OOT, Importância SHAP e Monotonicidade ALE](reports/figures/fig06_shap_ale_calibration_oot.png)
 
@@ -96,119 +74,79 @@ flowchart TD
 
 ## 4. Do Score à Política de Crédito e Resultado Financeiro
 
-A severidade esperada $\lambda = \widehat{\text{PD}}_{\text{cal}} \times \widehat{\text{EAD}} \times \widehat{\text{LGD}}$ define a taxa mínima que cobre o *hurdle rate* ($h = 2{,}5\%\text{ a.a.}$), o custo operacional ($c = 0{,}20\%$) e a própria perda ajustada causalmente:
+Para transformar previsão em decisão comercial, combinamos probabilidade calibrada ($\widehat{\text{PD}}_{\text{cal}}$), exposição no atraso ($\widehat{\text{EAD}}$) e perda pós-cobrança ($\widehat{\text{LGD}}$) na severidade esperada $\lambda = \widehat{\text{PD}}_{\text{cal}} \times \widehat{\text{EAD}} \times \widehat{\text{LGD}}$. A partir dela, calculamos a **taxa mínima de equilíbrio ($\text{IR}_{\min}$)** que paga o custo operacional ($c = 0{,}20\%$), o retorno mínimo sobre o capital ($h = 2{,}5\%\text{ a.a.}$) e a própria perda esperada:
 
 $$\text{IR}_{\min}(\mathbf{x}) = \frac{h \cdot T + c + \lambda(\mathbf{x}, r^*)}{1 - \lambda(\mathbf{x}, r^*)}$$
 
 ```mermaid
-flowchart TD
-    SCORE["Calcula λ e IR_min com ajuste causal de taxa"] --> GATE{"IR_min <= 36% a.a. e PD <= 20% (τ*)?"}
-    GATE -- "Sim (49,4%)" --> A2["APROVA (A2): Enquadra Rating A+..E com r* = max(r_pedida, IR_min)"]
-    GATE -- "Não" --> TERM{"Era 60m, mas passa em 36m (λ <= 20,81%)?"}
-    TERM -- "Sim" --> A3["REESTRUTURA P/ 36m (A3): Salva o negócio com VPL > 0"]
-    TERM -- "Não" --> EXP{"Fatia 5% Exploração (A4)?"}
-    EXP -- "Sim (5%)" --> A4["APROVA CONTROLE IPW: Registra propensão p/ próximos treinos"]
-    EXP -- "Não (95%)" --> A1["RECUSA CAUDA (A1): Bloqueia US$ 386,8M em perdas"]
+flowchart LR
+    S["Score Calibrado + IR_min"] --> G{"PD <= 20% e IR_min <= 36% a.a.?"}
+    G -- "Taxa pedida já cobre risco" --> D1["Aprova na Taxa Pedida (10,7%)"]
+    G -- "Taxa abaixo do piso" --> D2["Aprova c/ Reajuste ou 36m (38,7%)"]
+    G -- "Acima do limite" --> D3["Recusa Proposta (50,6%)"]
 ```
 
 ![Fronteira Algébrica de Taxa Mínima Viável](reports/figures/fig01_ir_min_frontier.png)
 
+### 4.1. Como o Score Vira Regra de Negócio (`OOT 2017` | `193.482` contratos)
+
+Agrupando os contratos da safra cega de `2017` em cinco faixas de risco (`A` a `E`), fica claro por que a carteira original dava prejuízo e como cada faixa é tratada pela política:
+
+| Faixa de Risco (Rating) | Contratos | Score `PD` Médio | Inadimplência Real | Taxa Pedida | Taxa Mínima (`IR_min`) | Regra Prática da Política | Resultado Antes (`100%` Aprov.) | Resultado Após a Política |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :---: |
+| **A — Muito Baixo** | `45.184` | `5,31%` | `6,15%` | `8,03%` | `11,14%` | **Aprova `99,7%`** (`12,4%` direto + `87,3%` c/ ajuste de piso) | `+US$ 18,07M` | **`+US$ 18,17M`** |
+| **B — Baixo** | `35.953` | `11,10%` | `13,04%` | `10,95%` | `14,06%` | **Aprova `90,3%`** (`21,4%` direto + `68,9%` c/ reajuste) | `+US$ 3,02M` | **`+US$ 5,22M`** |
+| **C — Moderado** | `36.559` | `16,56%` | `19,56%` | `12,92%` | `17,93%` | **Seletiva (`45,5%` aprov.)**: exige `r* >= IR_min` ou migra `60m → 36m` | `-US$ 11,72M` | **`+US$ 0,61M`** |
+| **D — Alto** | `37.697` | `23,92%` | `27,10%` | `15,16%` | `24,87%` | **Restritiva (`3,9%` aprov.)**: barra contratos com `PD > 20%` | `-US$ 37,76M` | **`+US$ 0,13M`** |
+| **E — Extremo** | `38.089` | `39,22%` | `41,87%` | `19,89%` | `41,17%` | **Bloqueio total (`0,0%` aprov.)**: nem `36% a.a.` paga o risco | `-US$ 109,57M` | **`US$ 0,00M`** |
+| **Total da Carteira** | **`193.482`** | **`18,82%`** | **`21,08%`** | **`13,44%`** | **`22,06%`** | **`49,4%` aprovados \| `10,51%` de inadimplência final** | **`-US$ 137,97M`** | **`+US$ 24,13M`** |
+
+### 4.2. Como Mantemos o Ganho Esperado em Cada Decisão
+
+* **Não perdemos bons clientes por preço mal calibrado (`A` e `B`):** Nas duas melhores faixas (`81 mil` contratos), a inadimplência é baixa, mas parte dos clientes pedia taxas abaixo do piso operacional. Em vez de recusar, ajustamos a oferta para a taxa mínima recomendada, elevando o ganho dessas faixas de `+US$ 21,09M` para **`+US$ 23,39M`**.
+* **Revertemos o prejuízo da faixa intermediária sem seleção adversa (`C`):** A faixa `C` perdia `-US$ 11,72M` porque cobrava `12,92%` quando o risco exigia `17,93%`. Ao recalcular a taxa já descontando o aumento causal de risco da parcela maior (*Double ML*: cada `+1 p.p.` de juros soma `+1,12 p.p.` na `PD`) ou encurtar prazos de `60m` para `36m`, aprovamos os `45,5%` viáveis e viramos a faixa para **`+US$ 0,61M`**.
+* **Estancamos a cauda onde subir juros não funciona (`D` e `E`):** Nos `50,6%` recusados pela política, a inadimplência real comprovada foi de **`31,39%`** (`-US$ 162,10M` de resultado líquido negativo evitado). Nessa região, cobrar mais caro apenas agrava a quebra; o bloqueio protege o capital e deixa **todas as cinco faixas de rating no azul (`PnL >= 0`)**.
+
 ![Fronteira Eficiente de Lucro Realizado e Escala de Ratings](reports/figures/fig07_efficient_frontier_and_ratings.png)
 
-### Auditoria Cega no Cofre `OOT 2017` (`n = 193.482` contratos | `US$ 2,71B`)
+### 4.3. Comparativo Direto entre Políticas na Mesma Carteira (`US$ 2,70 Bilhões`)
 
-| Modelo / Política | Log-Loss $\downarrow$ | ECE $\downarrow$ | PR-AUC $\uparrow$ | KS $\uparrow$ | Aprovados | Default Carteira | Perdas Evitadas | PnL Líquido Realizado |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **$B_1$ — Aprovar 100% (Base)** | `0,5195` | `0,0371` | `0,2108` | `0,0000` | `100,0%` | `21,08%` | `US$ 0` | **`-US$ 137,97M`** |
-| **$B_{2a}$ — Regra `FICO × DTI × Prazo`** | `0,4962` | `0,0487` | `0,3317` | `0,2200` | `75,2%` | `16,60%` | `US$ 240,2M` | **`-US$ 26,85M`** |
-| **$B_{2b}$ — `Grade` Oficial Lending Club** | `0,4867` | `0,0508` | `0,3410` | `0,2714` | — | — | — | — |
-| **$B_{3a}$ — Regressão Logística $\ell_2$** | `0,4660` | `0,0229` | `0,3969` | `0,3155` | — | — | — | — |
-| **Student Compacto (*Distillation*)** | `0,4674` | `0,0218` | `0,3991` | `0,3141` | — | — | — | — |
-| **Champion + Política `IR_min <= 36%`** | **`0,4624`** | **`0,0227`** | **`0,4052`** | **`0,3217`** | **`49,4%`** | **`10,51%`** | **`US$ 386,8M`** | **`+US$ 24,13M`** |
+| Política Aplicada na Safra `OOT 2017` | % Aprovados | Volume Concedido | Inadimplência Real | Perdas Brutas Evitadas | Resultado Líquido (`PnL`) | Retorno Anual (`ROI`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Status Quo — Aprovar `100%` da Safra** | `100,0%` | `US$ 2.696,6M` | `21,08%` | `US$ 0,0M` | **`-US$ 137,97M`** | `-1,13% a.a.` |
+| **Regra Tradicional (`FICO × DTI × Prazo`)** | `75,2%` | `US$ 1.864,3M` | `16,60%` | `US$ 240,2M` | **`-US$ 26,85M`** | `-0,36% a.a.` |
+| **Política pelo `Grade` Oficial (Lending Club)** | `70,6%` | `US$ 1.695,7M` | `15,02%` | `US$ 297,2M` | **`-US$ 7,01M`** | `-0,07% a.a.` |
+| **Nossa Política (`Score + IR_min <= 36%`)** | **`49,4%`** | **`US$ 1.163,6M`** | **`10,51%`** | **`US$ 386,8M`** | **`+US$ 24,13M`** | **`+0,69% a.a.`** |
+| ↳ *Aprovados direto na taxa pedida* | `10,7%` | `US$ 235,2M` | `12,83%` | — | `+US$ 7,13M` | `+1,01% a.a.` |
+| ↳ *Aprovados com reajuste de taxa/prazo* | `38,7%` | `US$ 928,4M` | `9,87%` | — | `+US$ 17,00M` | `+0,61% a.a.` |
 
 ---
 
-## 5. Produção, Drift na COVID-19 e Retreinamento Contínuo (`2018–2020Q3`)
+## 5. Produção, Monitoramento de Deriva e Retreinamento Contínuo (`2018–2020Q3`)
 
 ```mermaid
 flowchart LR
-    REQ["API FastAPI (p50 = 33,8 ms | p99 = 71,7 ms)"] --> RCA{"Gate Software-First: Contratos e Sensores OK?"}
-    RCA -- "Bug / Sentinela" --> FB["Quarentena + Fallback B2a (0 ms downtime | trava treino)"]
-    RCA -- "Íntegro" --> DRIFT["Drift sem Fadiga: FDR-BY × SHAP + PCA-MMD²"]
-    DRIFT --> MAT{"Safra já maturou?"}
-    MAT -- "Não (COVID 2020: 97% aberta)" --> AL["Active Learning: Audita 500 contratos de máxima entropia"]
-    MAT -- "Sim (ADWIN acusa erro)" --> CT["Challenger CT: Replay Buffer + IPW (sem esquecer 2017)"]
+    API["API de Decisão"] --> GATE["Validação de Contratos e Sensores"]
+    GATE --> DRIFT["Filtro de Deriva (FDR × SHAP)"]
+    DRIFT --> AUD["Auditoria de Safra em Maturação"]
+    AUD --> CT["Retreinamento Contínuo (Challenger CT)"]
 ```
 
-![Deriva Multivariada na Pandemia e Governança Anti-Fadiga](reports/figures/fig09_multivariate_drift_and_shap_filter.png)
+![Deriva Multivariada e Governança Anti-Fadiga](reports/figures/fig09_multivariate_drift_and_shap_filter.png)
 
 ![Adaptação Pós-Drift do Challenger CT sem Esquecimento Catastrófico](reports/figures/fig10_continual_training_champion_vs_challenger.png)
 
-* **Zero fadiga de alertas:** `FDR Benjamini-Yekutieli × SHAP` suprime `6` variáveis ruidosas inócuas e foca o time apenas em `int_rate`, `fico_range_low` e `annual_inc`, enquanto `PCA-MMD²` (`+65%`) e *Spot-the-Diff* (`AUC = 0,8422`) capturam a virada da pandemia.
-* **Evolução sem esquecimento:** Nas safras maturadas pós-drift (`2018H2`), o **Challenger CT** (*Replay Buffer* + `IPW`) ganha **`+1,20 p.p.` de `PR-AUC`** ($p = 0{,}001$) mantendo memória intacta na âncora de `2017` ($\Delta\text{Log-Loss} = +0{,}0049 \le 0{,}0050$).
+* **Zero fadiga de alertas:** `FDR Benjamini-Yekutieli × SHAP` suprime `6` variáveis ruidosas sem impacto relevante no score e foca a operação apenas em `int_rate`, `fico_range_low` e `annual_inc`, enquanto `PCA-MMD²` (`+65%`) e *Spot-the-Diff* (`AUC = 0,8422`) capturam mudanças conjuntas no perfil das novas safras.
+* **Evolução sem esquecimento:** Nas safras maturadas pós-deriva (`2018H2`), o **Challenger CT** (*Replay Buffer* + `IPW`) ganha **`+1,20 p.p.` de `PR-AUC`** ($p = 0{,}001$) mantendo a memória intacta na âncora histórica de `2017` ($\Delta\text{Log-Loss} = +0{,}0049 \le 0{,}0050$).
 
 ---
 
-## 6. Navegação Rápida pelo Repositório
+## 6. Como Executar Localmente com `uv`
 
-* **Estudo Completo Autocontido:** [notebooks/loans_credit_policies.ipynb](notebooks/loans_credit_policies.ipynb) *(chave `USE_PRETRAINED_MODELS = True` executa em `~2 min` usando [models/](models/), ou `False` para treinar do zero)*.
-* **Governança & Operação:** [Model Card](docs/model_card.md) · [Runbook de Incidentes](docs/incident_runbook.md) · [Dicionário de Dados](references/data_dictionary.md) · [Manifestos Auditados](reports/manifests/).
-
-<details>
-<summary><strong>Expandir estrutura Cookiecutter Data Science e dossiês das 7 etapas</strong></summary>
-
-```text
-├── Makefile                     # Atalhos padronizados via `uv` (sync, lint, test, pipeline, serve, notebook)
-├── pyproject.toml / uv.lock     # Ambiente determinístico gerenciado pelo `uv` (Python 3.12)
-├── configs/ & contracts/        # Parâmetros econômicos, janelas temporais e schemas declarativos
-├── data/                        # Partições cronológicas, recusados e cofre OOT (gitignored)
-├── docs/                        # Dossiês técnicos das Etapas 1..7, Model Card e Runbook
-├── models/                      # Artefatos treinados persistidos (~9 MB) p/ inferência e execução rápida
-├── notebooks/                   # Caderno principal autocontido (experimentos, ablações e análise COVID-19)
-├── reports/                     # Figuras exportadas (fig01..fig10) e manifestos JSON auditáveis
-├── deploy/                      # Dockerfile uv, docker-compose, K8s HPA/Canary, SQL ANSI e Prometheus
-├── loans_credit_policies/       # Pacote Python orientado a objetos (modelagem, FastAPI e monitoramento)
-└── tests/                       # Suíte pytest + fixtures de paridade (Golden Dataset)
-```
-
-1. [Etapa 1 — Entendimento do Negócio e Equação Econômica](docs/etapa-1-business-understanding.md)
-2. [Etapa 2 — Ingestão Primária, Isolamento Temporal e Diagnósticos](docs/etapa-2-data-understanding.md)
-3. [Etapa 3 — Preparação Stateless e Reject Inference (IPW)](docs/etapa-3-data-preparation.md)
-4. [Etapa 4 — Engenharia de Modelos, Cascade LGD/EAD e Double ML](docs/etapa-4-model-engineering.md)
-5. [Etapa 5 — Avaliação Out-of-Time, Fairness e Model Blessing](docs/etapa-5-model-evaluation.md)
-6. [Etapa 6 — Implantação Agnóstica, Resiliência e InfraValidator](docs/etapa-6-model-deployment.md)
-7. [Etapa 7 — Monitoramento Pós-COVID, Active Learning e Continuous Training](docs/etapa-7-monitoring-and-maintenance.md)
-
-</details>
-
----
-
-## 7. Como Executar Localmente com `uv`
-
-### 7.1. Sincronizar o Ambiente Virtual (`Python 3.12`)
 ```bash
+# 1. Cria/carrega o ambiente virtual (.venv) e instala todas as dependências necessárias
 uv sync --all-groups
-```
 
-### 7.2. Executar Pipeline, Validação de Qualidade e Notebook
-```bash
-# Reexecuta o pipeline aproveitando os modelos já persistidos em models/ (ou --force-retrain p/ treinar do zero)
-uv run credit-policies pipeline
-
-# Valida lint, formatação, tipagem estática, suíte pytest e InfraValidator
-make lint
-make test
-uv run credit-policies validate-infra
-
-# Abre o JupyterLab localmente com o ambiente uv já configurado
+# 2. Abre e executa o notebook já configurado com os modelos pré-treinados (USE_PRETRAINED_MODELS = True)
 uv run jupyter lab notebooks/loans_credit_policies.ipynb
-```
-
-### 7.3. Subir a API de Subscrição Localmente ou via Docker Compose
-```bash
-# Diretamente via uv
-make serve
-
-# Ou via container OCI imutável não-root
-docker compose -f deploy/docker-compose.yml up --build
 ```

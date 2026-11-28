@@ -7,19 +7,19 @@
   "smooth_failing_and_output_guardrails_verified": true,
   "stress_benchmark_200_requests": {
     "errors_5xx": 0,
-    "latency_p50_ms": 33.822,
-    "latency_p95_ms": 40.083,
-    "latency_p99_ms": 71.731,
+    "latency_p50_ms": 27.284,
+    "latency_p95_ms": 44.746,
+    "latency_p99_ms": 63.709,
     "sla_p99_120ms_passed": true,
-    "sustained_qps_single_worker": 28.52,
-    "dynamic_microbatch16_qps_per_worker": 434.26,
-    "projected_4worker_pod_qps": 1737.0,
-    "process_rss_ram_mb": 316.53
+    "sustained_qps_single_worker": 33.47,
+    "dynamic_microbatch16_qps_per_worker": 464.2,
+    "projected_4worker_pod_qps": 1856.8,
+    "process_rss_ram_mb": 470.3
   },
   "zero_downtime_rollback_drill": {
     "success": true,
     "downtime_ms": 0.0,
-    "total_roundtrip_switch_ms": 5.242
+    "total_roundtrip_switch_ms": 5.227
   },
   "qa_signoff": {
     "QA-01": "APROVADO",
