@@ -1,0 +1,817 @@
+{
+  "stage": "Etapa 5 - Model Evaluation & Formal Model Blessing",
+  "BLESSED": true,
+  "blessing_status": "APPROVED",
+  "candidate_model": "Orthogonal_Monotonic_GBDT_Ensemble",
+  "version": "3.0.0",
+  "artifact_path": "models/serving_bundle.joblib",
+  "artifact_sha256": "a7ee7d697cd5f957a3de9dda2777beb1f8caa99cb7d99ea3ce867fad82ae77e9",
+  "sealed_test_oot_sha256": "9b918363bcc25c983b72b34cbe84cf5ff63c23cb05a77394c858f900543698d7",
+  "golden_dataset_zero_skew_max_diff": 0.0,
+  "sample_stability_curve": [
+    {
+      "n": 2000,
+      "pr_auc_bootstrap_std": 0.01991
+    },
+    {
+      "n": 10000,
+      "pr_auc_bootstrap_std": 0.01191
+    },
+    {
+      "n": 40000,
+      "pr_auc_bootstrap_std": 0.0048
+    },
+    {
+      "n": 100000,
+      "pr_auc_bootstrap_std": 0.00314
+    },
+    {
+      "n": 193482,
+      "pr_auc_bootstrap_std": 0.00233
+    }
+  ],
+  "d_test_oot_leaderboard": {
+    "B0_Random_Uniform": {
+      "log_loss": 0.96419,
+      "brier_score": 0.3304,
+      "ece": 0.33061,
+      "pr_auc": 0.21049,
+      "roc_auc": 0.49879,
+      "ks": 0.00355
+    },
+    "B1_Zero_Rule_Prior": {
+      "log_loss": 0.51953,
+      "brier_score": 0.16773,
+      "ece": 0.03705,
+      "pr_auc": 0.21078,
+      "roc_auc": 0.5,
+      "ks": 0.0
+    },
+    "B2a_Autonomous_Heuristic_FICO_DTI_Term": {
+      "log_loss": 0.49615,
+      "brier_score": 0.15988,
+      "ece": 0.04872,
+      "pr_auc": 0.33166,
+      "roc_auc": 0.65833,
+      "ks": 0.22
+    },
+    "B2b_Legacy_LC_Grade_Scorecard": {
+      "log_loss": 0.48667,
+      "brier_score": 0.15731,
+      "ece": 0.0508,
+      "pr_auc": 0.34097,
+      "roc_auc": 0.68565,
+      "ks": 0.27139
+    },
+    "B3a_Logistic_Regression_L2": {
+      "log_loss": 0.46595,
+      "brier_score": 0.15013,
+      "ece": 0.0229,
+      "pr_auc": 0.39687,
+      "roc_auc": 0.71745,
+      "ks": 0.31554
+    },
+    "B3b_HistGradientBoosting": {
+      "log_loss": 0.46689,
+      "brier_score": 0.15045,
+      "ece": 0.02276,
+      "pr_auc": 0.39247,
+      "roc_auc": 0.71491,
+      "ks": 0.31027
+    },
+    "M_Student_Compact_Distilled": {
+      "log_loss": 0.46743,
+      "brier_score": 0.14968,
+      "ece": 0.02179,
+      "pr_auc": 0.39907,
+      "roc_auc": 0.71867,
+      "ks": 0.31409
+    },
+    "M_Cand_Champion_Autonomous_Ensemble": {
+      "log_loss": 0.46241,
+      "brier_score": 0.149,
+      "ece": 0.02266,
+      "pr_auc": 0.40522,
+      "roc_auc": 0.72328,
+      "ks": 0.32167
+    }
+  },
+  "paired_bootstrap_1000x_vs_baselines": {
+    "B0_Random_Uniform": {
+      "delta_logloss_gain_mean": 0.50173,
+      "delta_logloss_gain_ci95": [
+        0.49176,
+        0.512
+      ],
+      "delta_pr_auc_gain_mean": 0.19452,
+      "delta_pr_auc_gain_ci95": [
+        0.18463,
+        0.20375
+      ],
+      "empirical_pvalue": 0.001,
+      "statistically_superior": true,
+      "fdr_by_adjusted_pvalue": 0.00228
+    },
+    "B1_Zero_Rule_Prior": {
+      "delta_logloss_gain_mean": 0.05706,
+      "delta_logloss_gain_ci95": [
+        0.054,
+        0.0601
+      ],
+      "delta_pr_auc_gain_mean": 0.1944,
+      "delta_pr_auc_gain_ci95": [
+        0.18503,
+        0.20321
+      ],
+      "empirical_pvalue": 0.001,
+      "statistically_superior": true,
+      "fdr_by_adjusted_pvalue": 0.00228
+    },
+    "B2a_Autonomous_Heuristic_FICO_DTI_Term": {
+      "delta_logloss_gain_mean": 0.03366,
+      "delta_logloss_gain_ci95": [
+        0.03115,
+        0.03627
+      ],
+      "delta_pr_auc_gain_mean": 0.07344,
+      "delta_pr_auc_gain_ci95": [
+        0.06549,
+        0.08117
+      ],
+      "empirical_pvalue": 0.001,
+      "statistically_superior": true,
+      "fdr_by_adjusted_pvalue": 0.00228
+    },
+    "B3a_Logistic_Regression_L2": {
+      "delta_logloss_gain_mean": 0.00353,
+      "delta_logloss_gain_ci95": [
+        0.00258,
+        0.00446
+      ],
+      "delta_pr_auc_gain_mean": 0.00832,
+      "delta_pr_auc_gain_ci95": [
+        0.00498,
+        0.0114
+      ],
+      "empirical_pvalue": 0.001,
+      "statistically_superior": true,
+      "fdr_by_adjusted_pvalue": 0.00228
+    },
+    "B3b_HistGradientBoosting": {
+      "delta_logloss_gain_mean": 0.00447,
+      "delta_logloss_gain_ci95": [
+        0.0036,
+        0.00533
+      ],
+      "delta_pr_auc_gain_mean": 0.01265,
+      "delta_pr_auc_gain_ci95": [
+        0.00907,
+        0.01633
+      ],
+      "empirical_pvalue": 0.001,
+      "statistically_superior": true,
+      "fdr_by_adjusted_pvalue": 0.00228
+    }
+  },
+  "paired_bootstrap_vs_external_legacy_lc_grade": {
+    "delta_logloss_gain_mean": 0.02421,
+    "delta_logloss_gain_ci95": [
+      0.02239,
+      0.02614
+    ],
+    "delta_pr_auc_gain_mean": 0.06421,
+    "delta_pr_auc_gain_ci95": [
+      0.05846,
+      0.07002
+    ],
+    "empirical_pvalue": 0.001,
+    "statistically_superior": true
+  },
+  "val_to_test_relative_logloss_shift": 0.03478,
+  "severity_residual_diagnostics": {
+    "n_oot_defaulters": 40783,
+    "ead_mae": 0.1873,
+    "ead_rmse": 0.2246,
+    "ead_median_ae": 0.1734,
+    "lgd_mae": 0.1226,
+    "lgd_rmse": 0.2175,
+    "lgd_median_ae": 0.0706
+  },
+  "confusion_matrix_row_normalized_pct": [
+    [
+      68.59,
+      31.41
+    ],
+    [
+      36.6,
+      63.4
+    ]
+  ],
+  "confusion_matrix_col_normalized_pct": [
+    [
+      87.53,
+      64.97
+    ],
+    [
+      12.47,
+      35.03
+    ]
+  ],
+  "economic_policy_audit_oot": [
+    {
+      "policy": "0. Baseline Approve 100% (Status Quo)",
+      "approval_rate_pct": 100.0,
+      "approved_volume_usd_m": 2712.33,
+      "default_rate_approved_pct": 21.08,
+      "losses_avoided_usd_m": 0.0,
+      "realized_net_pnl_usd_m": -137.97,
+      "realized_annualized_roi_pct": -1.12
+    },
+    {
+      "policy": "1. Heuristic B2a Cutoff (FICO x DTI x Term)",
+      "approval_rate_pct": 75.18,
+      "approved_volume_usd_m": 1876.24,
+      "default_rate_approved_pct": 16.6,
+      "losses_avoided_usd_m": 240.17,
+      "realized_net_pnl_usd_m": -26.85,
+      "realized_annualized_roi_pct": -0.36
+    },
+    {
+      "policy": "2. Autonomous Tail Block (IR_min <= 36% & PD <= tau*)",
+      "approval_rate_pct": 49.4,
+      "approved_volume_usd_m": 1171.03,
+      "default_rate_approved_pct": 10.51,
+      "losses_avoided_usd_m": 386.81,
+      "realized_net_pnl_usd_m": 24.13,
+      "realized_annualized_roi_pct": 0.68
+    },
+    {
+      "policy": "3. Autonomous Adequately Priced Direct Cohort",
+      "approval_rate_pct": 10.66,
+      "approved_volume_usd_m": 236.18,
+      "default_rate_approved_pct": 12.83,
+      "losses_avoided_usd_m": 443.25,
+      "realized_net_pnl_usd_m": 7.13,
+      "realized_annualized_roi_pct": 1.0
+    }
+  ],
+  "incremental_net_pnl_after_annual_tco_usd": 162046348.26,
+  "slicing_evaluation": {
+    "term": [
+      {
+        "slice": "36m",
+        "n": 153307,
+        "pd_pred_mean": 0.1565,
+        "default_real_mean": 0.1734,
+        "cand_logloss": 0.42332,
+        "heur_b2a_logloss": 0.45449,
+        "cand_beats_heur": true,
+        "kd_student_logloss": 0.42869
+      },
+      {
+        "slice": "60m",
+        "n": 40175,
+        "pd_pred_mean": 0.3087,
+        "default_real_mean": 0.3535,
+        "cand_logloss": 0.61158,
+        "heur_b2a_logloss": 0.65514,
+        "cand_beats_heur": true,
+        "kd_student_logloss": 0.61526
+      }
+    ],
+    "home_ownership": [
+      {
+        "slice": "MORTGAGE",
+        "n": 94809,
+        "pd_pred_mean": 0.1686,
+        "default_real_mean": 0.1818,
+        "cand_logloss": 0.42486,
+        "heur_b2a_logloss": 0.44736,
+        "cand_beats_heur": true,
+        "kd_student_logloss": 0.43147
+      },
+      {
+        "slice": "OWN",
+        "n": 22183,
+        "pd_pred_mean": 0.19,
+        "default_real_mean": 0.2151,
+        "cand_logloss": 0.47666,
+        "heur_b2a_logloss": 0.51202,
+        "cand_beats_heur": true,
+        "kd_student_logloss": 0.48138
+      },
+      {
+        "slice": "RENT",
+        "n": 76476,
+        "pd_pred_mean": 0.2118,
+        "default_real_mean": 0.2454,
+        "cand_logloss": 0.50485,
+        "heur_b2a_logloss": 0.55209,
+        "cand_beats_heur": true,
+        "kd_student_logloss": 0.50799
+      }
+    ],
+    "purpose_grouped": [
+      {
+        "slice": "credit_card",
+        "n": 38539,
+        "pd_pred_mean": 0.1648,
+        "default_real_mean": 0.1863,
+        "cand_logloss": 0.43174,
+        "heur_b2a_logloss": 0.45634,
+        "cand_beats_heur": true,
+        "kd_student_logloss": 0.43588
+      },
+      {
+        "slice": "debt_consolidation",
+        "n": 107891,
+        "pd_pred_mean": 0.2033,
+        "default_real_mean": 0.2245,
+        "cand_logloss": 0.479,
+        "heur_b2a_logloss": 0.51282,
+        "cand_beats_heur": true,
+        "kd_student_logloss": 0.48298
+      },
+      {
+        "slice": "home_improvement",
+        "n": 15977,
+        "pd_pred_mean": 0.1582,
+        "default_real_mean": 0.1818,
+        "cand_logloss": 0.4267,
+        "heur_b2a_logloss": 0.45542,
+        "cand_beats_heur": true,
+        "kd_student_logloss": 0.43619
+      },
+      {
+        "slice": "other",
+        "n": 13861,
+        "pd_pred_mean": 0.1814,
+        "default_real_mean": 0.2107,
+        "cand_logloss": 0.46657,
+        "heur_b2a_logloss": 0.51477,
+        "cand_beats_heur": true,
+        "kd_student_logloss": 0.47409
+      },
+      {
+        "slice": "other_niche",
+        "n": 17214,
+        "pd_pred_mean": 0.1783,
+        "default_real_mean": 0.2066,
+        "cand_logloss": 0.45687,
+        "heur_b2a_logloss": 0.50368,
+        "cand_beats_heur": true,
+        "kd_student_logloss": 0.46424
+      }
+    ],
+    "application_type": [
+      {
+        "slice": "Individual",
+        "n": 179140,
+        "pd_pred_mean": 0.183,
+        "default_real_mean": 0.2081,
+        "cand_logloss": 0.45899,
+        "heur_b2a_logloss": 0.4927,
+        "cand_beats_heur": true,
+        "kd_student_logloss": 0.46425
+      },
+      {
+        "slice": "Joint App",
+        "n": 14342,
+        "pd_pred_mean": 0.2525,
+        "default_real_mean": 0.2443,
+        "cand_logloss": 0.50512,
+        "heur_b2a_logloss": 0.53933,
+        "cand_beats_heur": true,
+        "kd_student_logloss": 0.50722
+      }
+    ],
+    "region_macro": [
+      {
+        "slice": "Midwest",
+        "n": 34922,
+        "pd_pred_mean": 0.1856,
+        "default_real_mean": 0.2022,
+        "cand_logloss": 0.44946,
+        "heur_b2a_logloss": 0.47707,
+        "cand_beats_heur": true,
+        "kd_student_logloss": 0.45368
+      },
+      {
+        "slice": "Northeast",
+        "n": 39861,
+        "pd_pred_mean": 0.1923,
+        "default_real_mean": 0.223,
+        "cand_logloss": 0.48021,
+        "heur_b2a_logloss": 0.51631,
+        "cand_beats_heur": true,
+        "kd_student_logloss": 0.48624
+      },
+      {
+        "slice": "South",
+        "n": 68738,
+        "pd_pred_mean": 0.1927,
+        "default_real_mean": 0.22,
+        "cand_logloss": 0.47409,
+        "heur_b2a_logloss": 0.51044,
+        "cand_beats_heur": true,
+        "kd_student_logloss": 0.47941
+      },
+      {
+        "slice": "West",
+        "n": 49961,
+        "pd_pred_mean": 0.1803,
+        "default_real_mean": 0.1943,
+        "cand_logloss": 0.44119,
+        "heur_b2a_logloss": 0.47376,
+        "cand_beats_heur": true,
+        "kd_student_logloss": 0.44556
+      }
+    ],
+    "income_tier": [
+      {
+        "slice": "High_Income",
+        "n": 64425,
+        "pd_pred_mean": 0.1557,
+        "default_real_mean": 0.1854,
+        "cand_logloss": 0.42603,
+        "heur_b2a_logloss": 0.45327,
+        "cand_beats_heur": true,
+        "kd_student_logloss": 0.43424
+      },
+      {
+        "slice": "Low_Income",
+        "n": 64696,
+        "pd_pred_mean": 0.2199,
+        "default_real_mean": 0.2338,
+        "cand_logloss": 0.49819,
+        "heur_b2a_logloss": 0.53935,
+        "cand_beats_heur": true,
+        "kd_student_logloss": 0.49983
+      },
+      {
+        "slice": "Mid_Income",
+        "n": 64361,
+        "pd_pred_mean": 0.1886,
+        "default_real_mean": 0.2131,
+        "cand_logloss": 0.46286,
+        "heur_b2a_logloss": 0.49566,
+        "cand_beats_heur": true,
+        "kd_student_logloss": 0.46808
+      }
+    ]
+  },
+  "mix_rate_val_to_test_term": {
+    "total_delta": 0.011961442065478,
+    "rate_effect": 0.016126230198301488,
+    "mix_effect": -0.00440623651883611,
+    "interaction_effect": 0.00024144838601260004,
+    "reconstructed_delta": 0.011961442065477978,
+    "simpson_paradox_detected": false
+  },
+  "fairness_metrics": {
+    "application_type": {
+      "delta_dp": 0.2039,
+      "delta_eo": 0.1665,
+      "delta_pp": 0.0151
+    },
+    "region_macro": {
+      "delta_dp": 0.0372,
+      "delta_eo": 0.0297,
+      "delta_pp": 0.0258
+    },
+    "compression_bias_detected": false
+  },
+  "behavioral_suite": {
+    "mft_super_prime_pd": 0.08233,
+    "mft_distressed_subprime_pd": 0.75747,
+    "mft_pass_rate": 1.0,
+    "inv_sensitive_invariance_rate": 1.0,
+    "dir_dti_monotonic_rate": 0.992,
+    "dir_fico_monotonic_rate": 1.0,
+    "dir_overall_compliance_rate": 0.996,
+    "perturbation_1pct_noise_rel_ap_drop": 0.0,
+    "all_behavioral_gates_passed": true
+  },
+  "explainability": {
+    "max_single_feature_shap_share": 0.1768,
+    "top_15_treeshap_features": [
+      {
+        "feature": "int_rate",
+        "mean_abs_shap_log_odds": 0.35888,
+        "relative_share": 0.1768
+      },
+      {
+        "feature": "term",
+        "mean_abs_shap_log_odds": 0.13206,
+        "relative_share": 0.065
+      },
+      {
+        "feature": "acc_open_past_24mths",
+        "mean_abs_shap_log_odds": 0.11377,
+        "relative_share": 0.056
+      },
+      {
+        "feature": "dti",
+        "mean_abs_shap_log_odds": 0.08658,
+        "relative_share": 0.0426
+      },
+      {
+        "feature": "fico_range_low",
+        "mean_abs_shap_log_odds": 0.08619,
+        "relative_share": 0.0425
+      },
+      {
+        "feature": "term_x_home",
+        "mean_abs_shap_log_odds": 0.07982,
+        "relative_share": 0.0393
+      },
+      {
+        "feature": "addr_state_clean",
+        "mean_abs_shap_log_odds": 0.07741,
+        "relative_share": 0.0381
+      },
+      {
+        "feature": "annual_inc",
+        "mean_abs_shap_log_odds": 0.07236,
+        "relative_share": 0.0356
+      },
+      {
+        "feature": "installment_to_income",
+        "mean_abs_shap_log_odds": 0.06515,
+        "relative_share": 0.0321
+      },
+      {
+        "feature": "emp_title_hash_bucket",
+        "mean_abs_shap_log_odds": 0.05607,
+        "relative_share": 0.0276
+      },
+      {
+        "feature": "loan_to_income",
+        "mean_abs_shap_log_odds": 0.05585,
+        "relative_share": 0.0275
+      },
+      {
+        "feature": "column000",
+        "mean_abs_shap_log_odds": 0.05077,
+        "relative_share": 0.025
+      },
+      {
+        "feature": "mths_since_recent_bc",
+        "mean_abs_shap_log_odds": 0.04179,
+        "relative_share": 0.0206
+      },
+      {
+        "feature": "total_bc_limit",
+        "mean_abs_shap_log_odds": 0.03289,
+        "relative_share": 0.0162
+      },
+      {
+        "feature": "verification_status",
+        "mean_abs_shap_log_odds": 0.03089,
+        "relative_share": 0.0152
+      }
+    ],
+    "ale_1d_curves": {
+      "fico_mean": [
+        {
+          "bin_mid": 664.5,
+          "n": 894,
+          "ale_effect": 0.003335
+        },
+        {
+          "bin_mid": 669.5,
+          "n": 416,
+          "ale_effect": 0.002487
+        },
+        {
+          "bin_mid": 677.0,
+          "n": 773,
+          "ale_effect": 0.001003
+        },
+        {
+          "bin_mid": 687.0,
+          "n": 643,
+          "ale_effect": 0.000997
+        },
+        {
+          "bin_mid": 697.0,
+          "n": 598,
+          "ale_effect": -0.00142
+        },
+        {
+          "bin_mid": 707.0,
+          "n": 465,
+          "ale_effect": -0.001425
+        },
+        {
+          "bin_mid": 722.0,
+          "n": 591,
+          "ale_effect": -0.001425
+        },
+        {
+          "bin_mid": 764.5,
+          "n": 620,
+          "ale_effect": -0.004967
+        }
+      ],
+      "dti": [
+        {
+          "bin_mid": 5.07,
+          "n": 626,
+          "ale_effect": -0.019903
+        },
+        {
+          "bin_mid": 10.02,
+          "n": 625,
+          "ale_effect": -0.01842
+        },
+        {
+          "bin_mid": 13.275,
+          "n": 627,
+          "ale_effect": -0.01385
+        },
+        {
+          "bin_mid": 16.185,
+          "n": 623,
+          "ale_effect": -0.007662
+        },
+        {
+          "bin_mid": 19.1119,
+          "n": 624,
+          "ale_effect": -0.001228
+        },
+        {
+          "bin_mid": 22.3331,
+          "n": 625,
+          "ale_effect": 0.007053
+        },
+        {
+          "bin_mid": 26.2338,
+          "n": 625,
+          "ale_effect": 0.017433
+        },
+        {
+          "bin_mid": 32.5375,
+          "n": 625,
+          "ale_effect": 0.036625
+        }
+      ],
+      "int_rate": [
+        {
+          "bin_mid": 0.0701,
+          "n": 763,
+          "ale_effect": -0.070211
+        },
+        {
+          "bin_mid": 0.0924,
+          "n": 509,
+          "ale_effect": -0.048677
+        },
+        {
+          "bin_mid": 0.1099,
+          "n": 975,
+          "ale_effect": -0.036534
+        },
+        {
+          "bin_mid": 0.1211,
+          "n": 413,
+          "ale_effect": -0.016549
+        },
+        {
+          "bin_mid": 0.1336,
+          "n": 629,
+          "ale_effect": 0.003673
+        },
+        {
+          "bin_mid": 0.1499,
+          "n": 655,
+          "ale_effect": 0.031878
+        },
+        {
+          "bin_mid": 0.1749,
+          "n": 540,
+          "ale_effect": 0.069371
+        },
+        {
+          "bin_mid": 0.2199,
+          "n": 516,
+          "ale_effect": 0.116576
+        }
+      ],
+      "installment_to_income": [
+        {
+          "bin_mid": 0.0225,
+          "n": 625,
+          "ale_effect": -0.012006
+        },
+        {
+          "bin_mid": 0.0402,
+          "n": 625,
+          "ale_effect": -0.009233
+        },
+        {
+          "bin_mid": 0.0531,
+          "n": 626,
+          "ale_effect": -0.007388
+        },
+        {
+          "bin_mid": 0.0657,
+          "n": 624,
+          "ale_effect": -0.004579
+        },
+        {
+          "bin_mid": 0.0798,
+          "n": 625,
+          "ale_effect": -0.000655
+        },
+        {
+          "bin_mid": 0.0984,
+          "n": 625,
+          "ale_effect": 0.004333
+        },
+        {
+          "bin_mid": 0.1249,
+          "n": 625,
+          "ale_effect": 0.011001
+        },
+        {
+          "bin_mid": 0.1621,
+          "n": 625,
+          "ale_effect": 0.018531
+        }
+      ]
+    },
+    "borderline_counterfactuals": [
+      {
+        "loan_id": "24284394",
+        "original_term": 60,
+        "original_loan_amnt": 16000.0,
+        "original_pd": 0.1556,
+        "original_ir_min": 0.244,
+        "counterfactual_term": 36,
+        "counterfactual_loan_amnt": 12000.0,
+        "counterfactual_pd": 0.089,
+        "counterfactual_ir_min": 0.1151,
+        "new_decision": "APPROVE_AT_REQUESTED_RATE"
+      },
+      {
+        "loan_id": "28472728",
+        "original_term": 60,
+        "original_loan_amnt": 16000.0,
+        "original_pd": 0.1749,
+        "original_ir_min": 0.2424,
+        "counterfactual_term": 36,
+        "counterfactual_loan_amnt": 12000.0,
+        "counterfactual_pd": 0.1083,
+        "counterfactual_ir_min": 0.1204,
+        "new_decision": "APPROVE_AT_REQUESTED_RATE"
+      },
+      {
+        "loan_id": "71035901",
+        "original_term": 60,
+        "original_loan_amnt": 24000.0,
+        "original_pd": 0.1752,
+        "original_ir_min": 0.251,
+        "counterfactual_term": 36,
+        "counterfactual_loan_amnt": 18000.0,
+        "counterfactual_pd": 0.1131,
+        "counterfactual_ir_min": 0.1234,
+        "new_decision": "APPROVE_AT_REQUESTED_RATE"
+      },
+      {
+        "loan_id": "95665812",
+        "original_term": 60,
+        "original_loan_amnt": 16000.0,
+        "original_pd": 0.1654,
+        "original_ir_min": 0.242,
+        "counterfactual_term": 36,
+        "counterfactual_loan_amnt": 12000.0,
+        "counterfactual_pd": 0.0986,
+        "counterfactual_ir_min": 0.1205,
+        "new_decision": "APPROVE_AT_REQUESTED_RATE"
+      },
+      {
+        "loan_id": "95928274",
+        "original_term": 60,
+        "original_loan_amnt": 12000.0,
+        "original_pd": 0.1098,
+        "original_ir_min": 0.2456,
+        "counterfactual_term": 36,
+        "counterfactual_loan_amnt": 9000.0,
+        "counterfactual_pd": 0.0609,
+        "counterfactual_ir_min": 0.1135,
+        "new_decision": "APPROVE_WITH_CAUSAL_REPRICING"
+      }
+    ]
+  },
+  "gate_results": {
+    "QA_01_holdout_sanctity_and_zero_skew": true,
+    "QA_02_paired_bootstrap_superiority_all_baselines": true,
+    "QA_03_severity_residuals_and_pr_metrics_valid": true,
+    "QA_04_calibration_and_positive_net_roi_after_tco": true,
+    "QA_05_slices_no_simpson_fairness_and_zero_compression_bias": true,
+    "QA_06_behavioral_mft_inv_dir_and_dag_clean": true,
+    "QA_07_infra_gating_latency_and_size": true,
+    "QA_08_online_experiment_and_model_card_ready": true
+  }
+}

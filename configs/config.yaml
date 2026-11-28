@@ -1,0 +1,71 @@
+project:
+  name: "loans-credit-policies"
+  version: "3.0.0"
+  seed: 42
+  ram_budget_gb: 4.0  # 50% of 8GB host node -> triggers DuckDB/PyArrow out-of-core execution
+
+kaggle:
+  funded_dataset_slug: "ethon0426/lending-club-20072020q1"
+  funded_raw_filename: "Loan_status_2007-2020Q3.gzip"
+  rejected_dataset_slug: "wordsforthewise/lending-club"
+  rejected_raw_filename: "rejected_2007_to_2018Q4.csv.gz"
+  rejected_sample_limit: 500000
+
+windowing_and_splits:
+  modern_schema_start: "2012-08-01"
+  train_start: "2007-06-01"
+  train_end: "2015-06-30"
+  train_dev_modern_sample_size: 20000
+  embargo_1_end: "2015-09-30"
+  val_start: "2015-10-01"
+  val_end: "2016-06-30"
+  cal_start: "2016-07-01"
+  cal_end: "2016-12-31"
+  embargo_2_end: "2017-02-28"
+  test_oot_start: "2017-03-01"
+  test_oot_end: "2017-09-30"
+  prod_monitoring_windows:
+    cohort_2018: ["2018-01-01", "2018-12-31"]
+    cohort_2019: ["2019-01-01", "2019-12-31"]
+    cohort_2020_covid: ["2020-01-01", "2020-09-30"]
+
+unit_economics:
+  hurdle_rate_annual: 0.025           # 2.5% p.a. institutional minimum return
+  origination_cost_rate: 0.0020       # 0.20% direct underwriting/servicing cost on loan_amnt
+  commercial_rate_cap: 0.36           # 36.0% maximum legal/commercial APR cap
+  repricing_takeup_base: 0.70         # Baseline conversion on repriced offers
+  exploration_epsilon: 0.05           # 5% counterfactual exploration holdout for IPW
+  ipw_max_weight: 10.0                # Truncated Inverse Propensity Weight cap
+  portfolio_budget_top_k_ratio: 0.85  # Capital capacity cap (max 85% approval rate per cycle)
+  estimated_monthly_tco_usd: 4500.0   # Container serving + SQL observability + CT TCO
+
+gating_metrics:
+  latency_p50_max_ms: 60.0
+  latency_p95_max_ms: 95.0
+  latency_p99_max_ms: 120.0
+  throughput_min_qps: 50.0
+  max_artifact_disk_mb: 150.0
+  max_serving_ram_mb: 512.0
+  availability_slo: 0.9999
+  max_brier_score: 0.15
+  max_ece: 0.05
+  max_fairness_delta_eo: 0.10
+  max_fairness_delta_dp: 0.15
+  max_fairness_delta_pp: 0.10
+  zero_skew_tolerance: 1.0e-6
+
+slicing_specs:
+  strategic_slices:
+    - "term"
+    - "home_ownership"
+    - "purpose_grouped"
+  protected_or_fairness_slices:
+    - "application_type"
+    - "region_macro"
+    - "income_tier"
+
+experiment_online:
+  alpha: 0.05
+  power: 0.80
+  treatment_allocation_p: 0.50
+  mde_roi_annual_pp: 0.005  # 50 bps minimum detectable annualized ROI lift

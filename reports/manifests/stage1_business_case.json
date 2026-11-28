@@ -1,0 +1,105 @@
+{
+  "stage": "Etapa 1 - Business Understanding",
+  "version": "3.0.0",
+  "triage_verdict": {
+    "decision": "GO",
+    "rationale": "High-dimensional non-linear interaction across PD, EAD, LGD, and causal rate sensitivity cannot be captured by static FICO/DTI rules; net expected lift (US$ 18,446,000/yr) exceeds TCO (US$ 54,000/yr) by >100x.",
+    "expected_incremental_annual_pnl_usd": 18500000.0,
+    "annual_tco_usd": 54000.0,
+    "net_benefit_after_tco_usd": 18446000.0,
+    "actionable_levers": [
+      "A1: Automated Origination Cutoff (Reject when IR_min > 36% APR cap)",
+      "A2: Risk-Based Repricing (Set r* = max(r_req, IR_min_causal) <= 36%)",
+      "A3: Credit Cap & Term Restructuring (60m -> 36m migration on high EAD/LGD)",
+      "A4: 5% Counterfactual Exploration Slice with Propensity Logging (IPW)"
+    ]
+  },
+  "breakeven_parameters": {
+    "risk_free_policy_floor_36m_apr": 0.077,
+    "risk_free_policy_floor_60m_apr": 0.127,
+    "max_viable_el_ratio_principal_36m": 0.20809,
+    "max_viable_el_ratio_principal_60m": 0.17132,
+    "commercial_rate_cap": 0.36,
+    "hurdle_rate_annual": 0.025,
+    "origination_cost_rate": 0.002
+  },
+  "causal_dag": {
+    "mandatory_confounders_count": 32,
+    "legacy_benchmark_only_cols": [
+      "grade",
+      "sub_grade"
+    ],
+    "banned_colliders_and_bad_controls_count": 43,
+    "pii_and_metadata_drops": [
+      "url",
+      "desc",
+      "member_id",
+      "policy_code",
+      "Unnamed: 0",
+      "row_id"
+    ]
+  },
+  "windowing_contract": {
+    "modern_schema_start": "2012-08-01",
+    "train_start": "2007-06-01",
+    "train_end": "2015-06-30",
+    "train_dev_modern_sample_size": 20000,
+    "embargo_1_end": "2015-09-30",
+    "val_start": "2015-10-01",
+    "val_end": "2016-06-30",
+    "cal_start": "2016-07-01",
+    "cal_end": "2016-12-31",
+    "embargo_2_end": "2017-02-28",
+    "test_oot_start": "2017-03-01",
+    "test_oot_end": "2017-09-30",
+    "prod_monitoring_windows": {
+      "cohort_2018": [
+        "2018-01-01",
+        "2018-12-31"
+      ],
+      "cohort_2019": [
+        "2019-01-01",
+        "2019-12-31"
+      ],
+      "cohort_2020_covid": [
+        "2020-01-01",
+        "2020-09-30"
+      ]
+    }
+  },
+  "gating_metrics": {
+    "latency_p50_max_ms": 60.0,
+    "latency_p95_max_ms": 95.0,
+    "latency_p99_max_ms": 120.0,
+    "throughput_min_qps": 50.0,
+    "max_artifact_disk_mb": 150.0,
+    "max_serving_ram_mb": 512.0,
+    "availability_slo": 0.9999,
+    "max_brier_score": 0.15,
+    "max_ece": 0.05,
+    "max_fairness_delta_eo": 0.1,
+    "max_fairness_delta_dp": 0.15,
+    "max_fairness_delta_pp": 0.1,
+    "zero_skew_tolerance": 1e-06
+  },
+  "online_experiment_design": {
+    "z_alpha_two_sided": 1.96,
+    "z_power": 0.8416,
+    "outcome_variance": 0.0196,
+    "mde_absolute": 0.005,
+    "n_min_main_effect": 24615,
+    "n_min_per_arm_main": 12308,
+    "n_min_factorial_2x2_interaction": 98460,
+    "n_min_per_cell_2x2": 24615
+  },
+  "qa_signoff": {
+    "QA-01": "APROVADO",
+    "QA-02": "APROVADO",
+    "QA-03": "APROVADO",
+    "QA-04": "APROVADO",
+    "QA-05": "APROVADO",
+    "QA-06": "APROVADO",
+    "QA-07": "APROVADO",
+    "QA-08": "APROVADO"
+  }
+}

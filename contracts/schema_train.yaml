@@ -1,0 +1,19 @@
+schema_name: "LendingClub_v3_Train_Contract"
+version: "3.0.0"
+primary_key: "id"
+target_column: "default"
+banned_columns_enforced: true
+columns:
+  id: {dtype: "int64", nullable: false, unique: true}
+  issue_d: {dtype: "datetime64[ns]", nullable: false}
+  default: {dtype: "int8", nullable: false, allowed_values: [0, 1]}
+  loan_amnt: {dtype: "float32", nullable: false, min: 500.0, max: 50000.0}
+  term: {dtype: "int16", nullable: false, allowed_values: [36, 60]}
+  int_rate: {dtype: "float32", nullable: false, min: 0.01, max: 0.40}
+  installment: {dtype: "float32", nullable: false, min: 5.0, max: 2500.0}
+  annual_inc: {dtype: "float32", nullable: true, min: 0.0, max_null_ratio: 0.01}
+  dti: {dtype: "float32", nullable: true, min: -1.0, max: 999.0, max_null_ratio: 0.05}
+  fico_range_low: {dtype: "float32", nullable: false, min: 300.0, max: 850.0}
+  fico_range_high: {dtype: "float32", nullable: false, min: 300.0, max: 850.0}
+  revol_util: {dtype: "float32", nullable: true, min: 0.0, max: 10.0, max_null_ratio: 0.05}
+hidden_sentinels_to_sanitize: [-999, -99.9, -1, 9999, "9999-12-31", "NULL", "N/A", "?"]

@@ -1,0 +1,611 @@
+{
+  "stage": "Etapa 7 - Monitoring, Drift Forensics, Active Learning & Continuous Training",
+  "system_operational_status": "CHALLENGER_PROMOTED_PROGRESSIVE_ROLLOUT",
+  "anti_poisoning_rca_simulation": {
+    "healthy": false,
+    "rca_category": "SOFTWARE_OR_DATA_ENGINEERING_FAILURE",
+    "action": "NO_RETRAINING | QUARANTINE_BATCH | ACTIVATE_SMOOTH_FAILING",
+    "offending_columns": [
+      "dti:STUCK_SENSOR_ZERO_VARIANCE",
+      "dti:HIDDEN_SENTINEL_DETECTED_500"
+    ]
+  },
+  "longitudinal_cohorts_2018_to_2020_covid": {
+    "monitoring_2018": {
+      "n_monitored_sample": 61906,
+      "resolved_maturity_share": 0.3979,
+      "rca_gate": {
+        "healthy": true,
+        "rca_category": "INFRA_AND_DATA_CONTRACTS_HEALTHY",
+        "action": "PROCEED_TO_STATISTICAL_DRIFT_EVALUATION",
+        "offending_columns": []
+      },
+      "online_offline_feature_skew": 0.0,
+      "silent_collapse_detected": false,
+      "pd_pred_mean": 0.18387,
+      "pd_pred_quantiles_p5_p50_p95": [
+        0.03335,
+        0.15373,
+        0.44033
+      ],
+      "predictive_entropy_mean": 0.42347,
+      "approval_rate_pct": 47.75,
+      "proxy_hardship_flag_rate_pct": 7.234,
+      "md3_margin_drift": {
+        "rho_margin_prod": 0.1521,
+        "rho_margin_ref_mean": 0.16023,
+        "z_score_md3": 1.1494,
+        "md3_alert_triggered": false
+      },
+      "statistical_drift": {
+        "critical_shap_weighted_drifted_features": [
+          "int_rate",
+          "column000",
+          "fico_range_low"
+        ],
+        "suppressed_low_shap_features_anti_alert_fatigue": [
+          "revol_util",
+          "fico_range_high",
+          "bc_open_to_buy",
+          "bc_util",
+          "initial_list_status",
+          "application_type"
+        ],
+        "multivariate_pca_mmd2": {
+          "mmd2_stat": 0.026936,
+          "p_value": 0.01235
+        },
+        "spot_the_diff_domain_auc": 0.8042,
+        "drift_confirmed": true,
+        "top_univariate_table": [
+          {
+            "feature": "column000",
+            "type": "continuous",
+            "ks_stat": 0.5549,
+            "cvm_stat": 163.2193,
+            "jsd": 0.24567,
+            "raw_p": 0.0,
+            "shap_share": 0.025,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "initial_list_status",
+            "type": "categorical",
+            "l_inf": 0.4078,
+            "jsd": 0.09726,
+            "raw_p": 0.0,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "application_type",
+            "type": "categorical",
+            "l_inf": 0.1447,
+            "jsd": 0.05299,
+            "raw_p": 0.0,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "int_rate",
+            "type": "continuous",
+            "ks_stat": 0.1809,
+            "cvm_stat": 11.3127,
+            "jsd": 0.03854,
+            "raw_p": 3.743011461841673e-215,
+            "shap_share": 0.1768,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "revol_util",
+            "type": "continuous",
+            "ks_stat": 0.2151,
+            "cvm_stat": 34.771,
+            "jsd": 0.03263,
+            "raw_p": 3.6677423600411263e-305,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "bc_util",
+            "type": "continuous",
+            "ks_stat": 0.2198,
+            "cvm_stat": 39.6456,
+            "jsd": 0.03257,
+            "raw_p": 1.127725e-318,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "bc_open_to_buy",
+            "type": "continuous",
+            "ks_stat": 0.2028,
+            "cvm_stat": 29.8118,
+            "jsd": 0.02723,
+            "raw_p": 6.633820849339288e-271,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "fico_range_low",
+            "type": "continuous",
+            "ks_stat": 0.1586,
+            "cvm_stat": 18.6607,
+            "jsd": 0.01845,
+            "raw_p": 2.9363924510275685e-165,
+            "shap_share": 0.0425,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "fico_range_high",
+            "type": "continuous",
+            "ks_stat": 0.1586,
+            "cvm_stat": 18.6607,
+            "jsd": 0.01845,
+            "raw_p": 2.9363924510275685e-165,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "loan_amnt",
+            "type": "continuous",
+            "ks_stat": 0.0721,
+            "cvm_stat": 1.6786,
+            "jsd": 0.01297,
+            "raw_p": 2.217606832299821e-34,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "verification_status",
+            "type": "categorical",
+            "l_inf": 0.1315,
+            "jsd": 0.01257,
+            "raw_p": 3.3905021744691665e-163,
+            "shap_share": 0.0152,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "inq_last_6mths",
+            "type": "continuous",
+            "ks_stat": 0.126,
+            "cvm_stat": 13.8186,
+            "jsd": 0.01182,
+            "raw_p": 2.9961963689756435e-104,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          }
+        ]
+      },
+      "matured_supervised_metrics": {
+        "log_loss": 0.49972,
+        "brier_score": 0.16344,
+        "ece": 0.04818,
+        "pr_auc": 0.43475,
+        "roc_auc": 0.71893,
+        "ks": 0.31757
+      },
+      "adwin_brier_error_drift": {
+        "drift_detected": false,
+        "cut_index": null,
+        "max_abs_diff": 0.01216
+      },
+      "mix_rate_vs_2017_oot": {
+        "total_delta": 0.026317218856673347,
+        "rate_effect": 0.018156533232850526,
+        "mix_effect": 0.009678536902140964,
+        "interaction_effect": -0.0015178512783181335,
+        "reconstructed_delta": 0.026317218856673357,
+        "simpson_paradox_detected": false
+      }
+    },
+    "monitoring_2019": {
+      "n_monitored_sample": 64764,
+      "resolved_maturity_share": 0.1449,
+      "rca_gate": {
+        "healthy": true,
+        "rca_category": "INFRA_AND_DATA_CONTRACTS_HEALTHY",
+        "action": "PROCEED_TO_STATISTICAL_DRIFT_EVALUATION",
+        "offending_columns": []
+      },
+      "online_offline_feature_skew": 0.0,
+      "silent_collapse_detected": false,
+      "pd_pred_mean": 0.18378,
+      "pd_pred_quantiles_p5_p50_p95": [
+        0.03879,
+        0.15644,
+        0.42316
+      ],
+      "predictive_entropy_mean": 0.42893,
+      "approval_rate_pct": 46.13,
+      "proxy_hardship_flag_rate_pct": 10.969,
+      "md3_margin_drift": {
+        "rho_margin_prod": 0.15592,
+        "rho_margin_ref_mean": 0.16023,
+        "z_score_md3": 0.6096,
+        "md3_alert_triggered": false
+      },
+      "statistical_drift": {
+        "critical_shap_weighted_drifted_features": [
+          "int_rate",
+          "column000",
+          "fico_range_low",
+          "verification_status"
+        ],
+        "suppressed_low_shap_features_anti_alert_fatigue": [
+          "revol_util",
+          "fico_range_high",
+          "total_rev_hi_lim",
+          "bc_open_to_buy",
+          "bc_util",
+          "initial_list_status",
+          "application_type"
+        ],
+        "multivariate_pca_mmd2": {
+          "mmd2_stat": 0.025113,
+          "p_value": 0.01235
+        },
+        "spot_the_diff_domain_auc": 0.8015,
+        "drift_confirmed": true,
+        "top_univariate_table": [
+          {
+            "feature": "column000",
+            "type": "continuous",
+            "ks_stat": 0.5263,
+            "cvm_stat": 152.7754,
+            "jsd": 0.22597,
+            "raw_p": 0.0,
+            "shap_share": 0.025,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "initial_list_status",
+            "type": "categorical",
+            "l_inf": 0.4546,
+            "jsd": 0.12879,
+            "raw_p": 0.0,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "application_type",
+            "type": "categorical",
+            "l_inf": 0.1375,
+            "jsd": 0.05021,
+            "raw_p": 0.0,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "bc_open_to_buy",
+            "type": "continuous",
+            "ks_stat": 0.2433,
+            "cvm_stat": 44.6832,
+            "jsd": 0.03889,
+            "raw_p": 0.0,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "int_rate",
+            "type": "continuous",
+            "ks_stat": 0.1591,
+            "cvm_stat": 6.2662,
+            "jsd": 0.03878,
+            "raw_p": 2.24456438704711e-166,
+            "shap_share": 0.1768,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "bc_util",
+            "type": "continuous",
+            "ks_stat": 0.2313,
+            "cvm_stat": 37.2717,
+            "jsd": 0.03461,
+            "raw_p": 0.0,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "verification_status",
+            "type": "categorical",
+            "l_inf": 0.1944,
+            "jsd": 0.03097,
+            "raw_p": 0.0,
+            "shap_share": 0.0152,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "revol_util",
+            "type": "continuous",
+            "ks_stat": 0.2054,
+            "cvm_stat": 28.8861,
+            "jsd": 0.02965,
+            "raw_p": 5.954777279318517e-278,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "fico_range_low",
+            "type": "continuous",
+            "ks_stat": 0.1662,
+            "cvm_stat": 21.1509,
+            "jsd": 0.0205,
+            "raw_p": 1.5583324589181498e-181,
+            "shap_share": 0.0425,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "fico_range_high",
+            "type": "continuous",
+            "ks_stat": 0.1662,
+            "cvm_stat": 21.1509,
+            "jsd": 0.0205,
+            "raw_p": 1.5583324589181498e-181,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "total_rev_hi_lim",
+            "type": "continuous",
+            "ks_stat": 0.1587,
+            "cvm_stat": 20.5211,
+            "jsd": 0.01717,
+            "raw_p": 1.545265503244415e-165,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "loan_amnt",
+            "type": "continuous",
+            "ks_stat": 0.0846,
+            "cvm_stat": 4.0567,
+            "jsd": 0.01295,
+            "raw_p": 3.7905368361772367e-47,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          }
+        ]
+      },
+      "matured_supervised_metrics": "SUPPRESSED_RIGHT_CENSORED_COHORT_GROUND_TRUTH_DELAY",
+      "active_learning_queue": {
+        "total_dispatched": 500,
+        "uncertainty_batch_n": 400,
+        "random_control_batch_n": 100,
+        "mean_entropy_uncertainty_batch": 0.69307,
+        "mean_margin_distance_uncertainty_batch": 0.30007,
+        "control_propensity_logged": 0.001554
+      }
+    },
+    "monitoring_2020_covid": {
+      "n_monitored_sample": 73359,
+      "resolved_maturity_share": 0.0291,
+      "rca_gate": {
+        "healthy": true,
+        "rca_category": "INFRA_AND_DATA_CONTRACTS_HEALTHY",
+        "action": "PROCEED_TO_STATISTICAL_DRIFT_EVALUATION",
+        "offending_columns": []
+      },
+      "online_offline_feature_skew": 0.0,
+      "silent_collapse_detected": false,
+      "pd_pred_mean": 0.17618,
+      "pd_pred_quantiles_p5_p50_p95": [
+        0.03966,
+        0.14849,
+        0.40458
+      ],
+      "predictive_entropy_mean": 0.42078,
+      "approval_rate_pct": 48.88,
+      "proxy_hardship_flag_rate_pct": 6.719,
+      "md3_margin_drift": {
+        "rho_margin_prod": 0.15648,
+        "rho_margin_ref_mean": 0.16023,
+        "z_score_md3": 0.5308,
+        "md3_alert_triggered": false
+      },
+      "statistical_drift": {
+        "critical_shap_weighted_drifted_features": [
+          "int_rate",
+          "column000",
+          "fico_range_low",
+          "verification_status"
+        ],
+        "suppressed_low_shap_features_anti_alert_fatigue": [
+          "revol_util",
+          "fico_range_high",
+          "total_rev_hi_lim",
+          "bc_open_to_buy",
+          "bc_util",
+          "initial_list_status",
+          "application_type"
+        ],
+        "multivariate_pca_mmd2": {
+          "mmd2_stat": 0.041473,
+          "p_value": 0.01235
+        },
+        "spot_the_diff_domain_auc": 0.8422,
+        "drift_confirmed": true,
+        "top_univariate_table": [
+          {
+            "feature": "column000",
+            "type": "continuous",
+            "ks_stat": 0.638,
+            "cvm_stat": 241.6195,
+            "jsd": 0.30049,
+            "raw_p": 0.0,
+            "shap_share": 0.025,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "initial_list_status",
+            "type": "categorical",
+            "l_inf": 0.4407,
+            "jsd": 0.11849,
+            "raw_p": 0.0,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "verification_status",
+            "type": "categorical",
+            "l_inf": 0.2623,
+            "jsd": 0.05696,
+            "raw_p": 0.0,
+            "shap_share": 0.0152,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "bc_open_to_buy",
+            "type": "continuous",
+            "ks_stat": 0.2904,
+            "cvm_stat": 60.2385,
+            "jsd": 0.05541,
+            "raw_p": 0.0,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "int_rate",
+            "type": "continuous",
+            "ks_stat": 0.1781,
+            "cvm_stat": 6.5291,
+            "jsd": 0.052,
+            "raw_p": 1.6487224071254372e-208,
+            "shap_share": 0.1768,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "application_type",
+            "type": "categorical",
+            "l_inf": 0.1218,
+            "jsd": 0.04419,
+            "raw_p": 0.0,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "bc_util",
+            "type": "continuous",
+            "ks_stat": 0.2497,
+            "cvm_stat": 46.7274,
+            "jsd": 0.04187,
+            "raw_p": 0.0,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "revol_util",
+            "type": "continuous",
+            "ks_stat": 0.2229,
+            "cvm_stat": 33.9486,
+            "jsd": 0.03457,
+            "raw_p": 0.0,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "total_rev_hi_lim",
+            "type": "continuous",
+            "ks_stat": 0.2111,
+            "cvm_stat": 32.8035,
+            "jsd": 0.03072,
+            "raw_p": 1.2379482067310501e-293,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "fico_range_low",
+            "type": "continuous",
+            "ks_stat": 0.1922,
+            "cvm_stat": 24.6816,
+            "jsd": 0.02705,
+            "raw_p": 3.8771878878636836e-243,
+            "shap_share": 0.0425,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "fico_range_high",
+            "type": "continuous",
+            "ks_stat": 0.1922,
+            "cvm_stat": 24.6816,
+            "jsd": 0.02705,
+            "raw_p": 3.8771878878636836e-243,
+            "shap_share": 0.0,
+            "p_fdr_by": 0.0
+          },
+          {
+            "feature": "annual_inc",
+            "type": "continuous",
+            "ks_stat": 0.1323,
+            "cvm_stat": 15.8051,
+            "jsd": 0.01302,
+            "raw_p": 7.118726825176603e-115,
+            "shap_share": 0.0356,
+            "p_fdr_by": 0.0
+          }
+        ]
+      },
+      "matured_supervised_metrics": "SUPPRESSED_RIGHT_CENSORED_COHORT_GROUND_TRUTH_DELAY",
+      "active_learning_queue": {
+        "total_dispatched": 500,
+        "uncertainty_batch_n": 400,
+        "random_control_batch_n": 100,
+        "mean_entropy_uncertainty_batch": 0.69304,
+        "mean_margin_distance_uncertainty_batch": 0.29929,
+        "control_propensity_logged": 0.001371
+      }
+    }
+  },
+  "continuous_training_champion_vs_challenger": {
+    "training_mode": "REPLAY_BUFFERED_IPW_CONTINUAL_TRAINING",
+    "n_ct_train_with_replay": 107635,
+    "n_2018h2_eval": 98537,
+    "champion_metrics_2018h2": {
+      "log_loss": 0.49332,
+      "brier_score": 0.16123,
+      "ece": 0.04103,
+      "pr_auc": 0.42871,
+      "roc_auc": 0.72076,
+      "ks": 0.32467
+    },
+    "challenger_ct_metrics_2018h2": {
+      "log_loss": 0.48833,
+      "brier_score": 0.15967,
+      "ece": 0.03816,
+      "pr_auc": 0.44067,
+      "roc_auc": 0.72767,
+      "ks": 0.33753
+    },
+    "paired_bootstrap_1000x_2018h2": {
+      "delta_logloss_gain_mean": 0.005,
+      "delta_logloss_gain_ci95": [
+        0.00412,
+        0.00587
+      ],
+      "delta_pr_auc_gain_mean": 0.01196,
+      "delta_pr_auc_gain_ci95": [
+        0.00905,
+        0.01463
+      ],
+      "empirical_pvalue": 0.001,
+      "statistically_superior": true
+    },
+    "catastrophic_forgetting_anchor_2017_logloss_delta": 0.0049,
+    "catastrophic_forgetting_prevented": true,
+    "online_ab_srm_chi2_stat": 1.47316,
+    "srm_absent_verified": true,
+    "challenger_blessed_for_canary": true
+  },
+  "qa_signoff": {
+    "QA-01": "APROVADO",
+    "QA-02": "APROVADO",
+    "QA-03": "APROVADO",
+    "QA-04": "APROVADO",
+    "QA-05": "APROVADO",
+    "QA-06": "APROVADO",
+    "QA-07": "APROVADO",
+    "QA-08": "APROVADO",
+    "QA-09": "APROVADO",
+    "QA-10": "APROVADO"
+  }
+}

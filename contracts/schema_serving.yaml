@@ -1,0 +1,15 @@
+schema_name: "LendingClub_v3_Serving_Contract"
+version: "3.0.0"
+keyed_prediction_id: "request_id"
+target_column: null
+banned_columns_enforced: true
+required_columns:
+  request_id: {dtype: "string", nullable: false}
+  loan_amnt: {dtype: "float", nullable: false, min: 500.0, max: 50000.0}
+  term: {dtype: "int", nullable: false, allowed_values: [36, 60]}
+  int_rate: {dtype: "float", nullable: false, min: 0.01, max: 0.40}
+  installment: {dtype: "float", nullable: false, min: 5.0, max: 2500.0}
+  fico_range_low: {dtype: "float", nullable: false, min: 300.0, max: 850.0}
+  fico_range_high: {dtype: "float", nullable: false, min: 300.0, max: 850.0}
+optional_covariates_allow_null: true
+reject_http_status_on_violation: 400

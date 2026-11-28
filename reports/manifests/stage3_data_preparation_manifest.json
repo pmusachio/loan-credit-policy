@@ -1,0 +1,55 @@
+{
+  "stage": "Etapa 3 - Data Preparation & Transform Pattern",
+  "status": "READY FOR MODELING",
+  "dimensionality": {
+    "raw_origination_candidates": 99,
+    "dropped_sparse_gt50pct": 34,
+    "retained_raw_inputs": 65,
+    "deduplicated_missing_flags_count": 13,
+    "tree_features_out": 86,
+    "tree_numeric_and_flags": 77,
+    "tree_categorical_cols": [
+      "home_ownership",
+      "verification_status",
+      "purpose_clean",
+      "initial_list_status",
+      "application_type",
+      "addr_state_clean",
+      "term_x_home",
+      "emp_title_hash_bucket",
+      "zip3_hash_bucket"
+    ],
+    "linear_dense_features_out": 185,
+    "linear_stratified_rank": 182
+  },
+  "ipw_reject_inference": {
+    "ipw_min": 0.7926,
+    "ipw_median": 0.8449,
+    "ipw_p95": 1.5867,
+    "ipw_max": 7.467,
+    "val_and_test_priors_untouched": true
+  },
+  "zero_skew_and_latency": {
+    "golden_dataset_batch_vs_online_max_abs_diff": 0.0,
+    "single_record_prep_latency_p50_ms": 5.915,
+    "single_record_prep_latency_p99_ms": 6.849,
+    "sla_p99_budget_respected": true,
+    "artifact_path": "models/transform_artifact.joblib",
+    "artifact_size_mb": 0.01,
+    "artifact_sha256": "015204912565327b38ab35544d6bcfacbda29efa24a72620359957bd304c9bd8"
+  },
+  "post_transform_parity": {
+    "home_ownership_jsd_modern_vs_val": 0.00109,
+    "home_ownership_linf_modern_vs_val": 0.0278
+  },
+  "qa_signoff": {
+    "QA-01": "APROVADO",
+    "QA-02": "APROVADO",
+    "QA-03": "APROVADO",
+    "QA-04": "APROVADO",
+    "QA-05": "APROVADO",
+    "QA-06": "APROVADO",
+    "QA-07": "APROVADO",
+    "QA-08": "APROVADO"
+  }
+}

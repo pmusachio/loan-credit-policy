@@ -1,0 +1,240 @@
+{
+  "stage": "Etapa 4 - Model Engineering, SOTA Discovery, Cascade LGD/EAD & Double ML",
+  "status": "CANDIDATE READY FOR EVALUATION",
+  "d_test_oot_sealed_unread": true,
+  "sanity_check_minibatch_logloss": 3.1e-05,
+  "sota_gatekeeper_table": [
+    {
+      "architecture": "LightGBM Monotonic",
+      "license": "Apache-2.0",
+      "status": "QUALIFIED",
+      "reason": "Fast leaf-wise GBDT + native monotonic constraints"
+    },
+    {
+      "architecture": "XGBoost Hist Monotonic",
+      "license": "Apache-2.0",
+      "status": "QUALIFIED",
+      "reason": "Depth-wise regularized hist GBDT + monotonic constraints"
+    },
+    {
+      "architecture": "CatBoost SymmetricTree",
+      "license": "Apache-2.0",
+      "status": "QUALIFIED",
+      "reason": "Oblivious trees with ordered target stats & fast O(depth) lookup"
+    },
+    {
+      "architecture": "TabPFN-3 / TabICLv2",
+      "license": "Apache-2.0",
+      "status": "REJECTED_FILTER_3",
+      "reason": "m_train=612,080 exceeds in-context window limit & quadratic CPU/VRAM SLA"
+    },
+    {
+      "architecture": "AutoGluon Multi-Layer Stack",
+      "license": "Apache-2.0",
+      "status": "REJECTED_FILTER_5",
+      "reason": "Multi-GB disk footprint & >250ms p99 violates online container SLA"
+    }
+  ],
+  "walk_forward_cv_logloss_4fold": {
+    "lgbm_monotonic": {
+      "mean": 0.43343,
+      "std": 0.0
+    },
+    "xgboost_monotonic": {
+      "mean": 0.43369,
+      "std": 0.0
+    },
+    "catboost": {
+      "mean": 0.43102,
+      "std": 0.0
+    }
+  },
+  "quadruple_bias_variance_mismatch_lgbm": {
+    "train_core_logloss": 0.37141,
+    "train_dev_modern_logloss": 0.42436,
+    "val_oot_logloss": 0.44837
+  },
+  "ipw_blend_ablation_d_val": {
+    "ipw_blend_0.00": {
+      "log_loss": 0.44655,
+      "brier_score": 0.14268,
+      "ece": 0.04293,
+      "pr_auc": 0.39388,
+      "roc_auc": 0.73161,
+      "ks": 0.33888
+    },
+    "ipw_blend_0.25": {
+      "log_loss": 0.44623,
+      "brier_score": 0.14257,
+      "ece": 0.042,
+      "pr_auc": 0.39371,
+      "roc_auc": 0.73136,
+      "ks": 0.3382
+    },
+    "ipw_blend_0.50": {
+      "log_loss": 0.44658,
+      "brier_score": 0.1427,
+      "ece": 0.04159,
+      "pr_auc": 0.39253,
+      "roc_auc": 0.73075,
+      "ks": 0.33754
+    },
+    "ipw_blend_1.00": {
+      "log_loss": 0.44662,
+      "brier_score": 0.14265,
+      "ece": 0.03942,
+      "pr_auc": 0.39081,
+      "roc_auc": 0.72946,
+      "ks": 0.33505
+    }
+  },
+  "validation_leaderboard_d_val": {
+    "B3a_Logistic_L2": {
+      "log_loss": 0.4506,
+      "brier_score": 0.14386,
+      "ece": 0.04486,
+      "pr_auc": 0.40543,
+      "roc_auc": 0.73259,
+      "ks": 0.33868
+    },
+    "B3b_HistGradientBoosting": {
+      "log_loss": 0.45171,
+      "brier_score": 0.14426,
+      "ece": 0.04701,
+      "pr_auc": 0.40285,
+      "roc_auc": 0.73178,
+      "ks": 0.33731
+    },
+    "Challenger_LightGBM_Monotonic": {
+      "log_loss": 0.44837,
+      "brier_score": 0.14322,
+      "ece": 0.04573,
+      "pr_auc": 0.40928,
+      "roc_auc": 0.73681,
+      "ks": 0.34494
+    },
+    "Challenger_XGBoost_Monotonic": {
+      "log_loss": 0.44905,
+      "brier_score": 0.14336,
+      "ece": 0.04729,
+      "pr_auc": 0.40932,
+      "roc_auc": 0.73651,
+      "ks": 0.34377
+    },
+    "Challenger_CatBoost_Tuned": {
+      "log_loss": 0.44689,
+      "brier_score": 0.14282,
+      "ece": 0.04518,
+      "pr_auc": 0.4138,
+      "roc_auc": 0.73918,
+      "ks": 0.34694
+    },
+    "Champion_Orthogonal_OOF_Ensemble": {
+      "log_loss": 0.44687,
+      "brier_score": 0.14281,
+      "ece": 0.04542,
+      "pr_auc": 0.41419,
+      "roc_auc": 0.73943,
+      "ks": 0.34811
+    },
+    "Compact_Knowledge_Distilled_Student": {
+      "log_loss": 0.45207,
+      "brier_score": 0.1435,
+      "ece": 0.04719,
+      "pr_auc": 0.40868,
+      "roc_auc": 0.73573,
+      "ks": 0.34331
+    }
+  },
+  "oof_ensemble_weights": {
+    "lgbm_monotonic": 0.1303,
+    "xgboost_monotonic": 0.0845,
+    "catboost": 0.7852
+  },
+  "optuna_best_params": {
+    "learning_rate": 0.06454614831624313,
+    "num_leaves": 62,
+    "min_child_samples": 241,
+    "subsample": 0.8928175866714864,
+    "colsample_bytree": 0.6722133955202271,
+    "reg_alpha": 1.4633380642745357,
+    "reg_lambda": 2.6799576259675364,
+    "ipw_blend": 0.0
+  },
+  "double_ml_causal_rate_effect": {
+    "theta_hat": 1.12385,
+    "se_hc1": 0.04063,
+    "ci95": [
+      1.04422,
+      1.20348
+    ]
+  },
+  "calibration_and_threshold_on_d_cal": {
+    "selected_calibrator": "platt",
+    "calibrator_comparison_holdout_half": {
+      "Uncalibrated_Ensemble": {
+        "log_loss": 0.43481,
+        "brier_score": 0.13704,
+        "ece": 0.02709,
+        "pr_auc": 0.36459,
+        "roc_auc": 0.71466,
+        "ks": 0.31172
+      },
+      "Platt_Scaling": {
+        "log_loss": 0.43256,
+        "brier_score": 0.13637,
+        "ece": 0.0121,
+        "pr_auc": 0.36459,
+        "roc_auc": 0.71466,
+        "ks": 0.31172
+      },
+      "Isotonic_Regression": {
+        "log_loss": 0.43327,
+        "brier_score": 0.13643,
+        "ece": 0.0127,
+        "pr_auc": 0.35855,
+        "roc_auc": 0.71438,
+        "ks": 0.31089
+      },
+      "Venn_Abers": {
+        "log_loss": 0.43323,
+        "brier_score": 0.13658,
+        "ece": 0.01405,
+        "pr_auc": 0.35396,
+        "roc_auc": 0.71371,
+        "ks": 0.31164
+      }
+    },
+    "optimal_tau_max_pd_cutoff": 0.2,
+    "rating_el_quintile_edges": [
+      "-inf",
+      0.03349,
+      0.0553,
+      0.08323,
+      0.13058,
+      "inf"
+    ]
+  },
+  "gating_metrics_and_artifact": {
+    "bundle_path": "models/serving_bundle.joblib",
+    "bundle_sha256": "a7ee7d697cd5f957a3de9dda2777beb1f8caa99cb7d99ea3ce867fad82ae77e9",
+    "bundle_disk_size_mb": 2.436,
+    "single_request_e2e_p50_ms": 34.65,
+    "single_request_e2e_p95_ms": 41.356,
+    "single_request_e2e_p99_ms": 46.983,
+    "estimated_single_worker_qps": 28.6,
+    "golden_dataset_e2e_max_skew": 0.0,
+    "sla_p99_120ms_passed": true,
+    "disk_150mb_passed": true
+  },
+  "qa_signoff": {
+    "QA-01": "APROVADO",
+    "QA-02": "APROVADO",
+    "QA-03": "APROVADO",
+    "QA-04": "APROVADO",
+    "QA-05": "APROVADO",
+    "QA-06": "APROVADO",
+    "QA-07": "APROVADO",
+    "QA-08": "APROVADO"
+  }
+}

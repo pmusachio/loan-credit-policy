@@ -1,0 +1,28 @@
+groups:
+  - name: credit_policies_mlops_alerts
+    rules:
+      - alert: CreditPolicyHighLatencyP99
+        expr: histogram_quantile(0.99, sum(rate(credit_policy_latency_ms_bucket[5m])) by (le)) > 120
+        for: 5m
+        labels:
+          severity: P1
+        annotations:
+          summary: "Online underwriting p99 latency breached 120ms SLO"
+          description: "Trigger Smooth Failing inspection or horizontal scale-out."
+
+      - alert: CreditPolicyOutputGuardrailTriggered
+        expr: sum(increase(credit_policy_requests_total{guardrail="True"}[5m])) > 0
+        for: 1m
+        labels:
+          severity: P1
+        annotations:
+          summary: "Output Policy Guardrail intercepted out-of-domain prediction (NaN/Inf/Bounds)"
+          description: "Immediate switch to standby_b2 slot recommended via /admin/switch-slot."
+
+      - alert: CreditPolicySmoothFailingSpike
+        expr: (sum(rate(credit_policy_requests_total{fallback="True"}[5m])) / clamp_min(sum(rate(credit_policy_requests_total[5m])), 0.001)) > 0.05
+        for: 5m
+        labels:
+          severity: P2
+        annotations:
+          summary: "Fallback B2 routing exceeded 5% of online traffic"
