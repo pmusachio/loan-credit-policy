@@ -1,5 +1,5 @@
 {
-  "stage": "Etapa 2 - Data Understanding Diagnostics",
+  "stage": "Stage 2 - Data Understanding Diagnostics",
   "verdict": "GO PARA ETAPA 3 (DATA PREPARATION)",
   "golden_dataset": {
     "path": "tests/fixtures/golden_dataset.parquet",

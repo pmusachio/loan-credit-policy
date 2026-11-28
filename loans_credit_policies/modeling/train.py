@@ -826,7 +826,7 @@ def run_stage4_model_engineering(
     ].to_parquet(golden_exp_path, index=False)
 
     manifest = {
-        "stage": "Etapa 4 - Model Engineering, SOTA Discovery, Cascade LGD/EAD & Double ML",
+        "stage": "Stage 4 - Model Engineering, SOTA Discovery, Cascade LGD/EAD & Double ML",
         "status": "CANDIDATE READY FOR EVALUATION",
         "d_test_oot_sealed_unread": True,
         "sanity_check_minibatch_logloss": round(sanity_loss, 6),

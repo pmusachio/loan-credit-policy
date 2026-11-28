@@ -429,7 +429,7 @@ def materialize_deterministic_splits(
     con.close()
 
     manifest = {
-        "stage": "Etapa 2 - Kaggle Ingestion & Split-First Isolation",
+        "stage": "Stage 2 - Kaggle Ingestion & Split-First Isolation",
         "upstream_provenance": {
             "funded_kaggle_slug": cfg.kaggle.funded_dataset_slug,
             "funded_local_cache_path": str(funded_path),

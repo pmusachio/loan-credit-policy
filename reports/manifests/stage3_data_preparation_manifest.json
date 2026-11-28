@@ -1,5 +1,5 @@
 {
-  "stage": "Etapa 3 - Data Preparation & Transform Pattern",
+  "stage": "Stage 3 - Data Preparation & Transform Pattern",
   "status": "READY FOR MODELING",
   "dimensionality": {
     "raw_origination_candidates": 99,

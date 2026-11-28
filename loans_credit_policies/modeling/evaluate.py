@@ -698,7 +698,7 @@ def run_stage5_model_evaluation_and_blessing(cfg: ProjectConfig | None = None) -
     blessed = all(gates.values())
 
     blessing_manifest = {
-        "stage": "Etapa 5 - Model Evaluation & Formal Model Blessing",
+        "stage": "Stage 5 - Model Evaluation & Formal Model Blessing",
         "BLESSED": blessed,
         "blessing_status": "APPROVED" if blessed else "REJECTED",
         "candidate_model": bundle.model_name,

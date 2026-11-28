@@ -1,5 +1,5 @@
 {
-  "stage": "Etapa 5 - Model Evaluation & Formal Model Blessing",
+  "stage": "Stage 5 - Model Evaluation & Formal Model Blessing",
   "BLESSED": true,
   "blessing_status": "APPROVED",
   "candidate_model": "Orthogonal_Monotonic_GBDT_Ensemble",

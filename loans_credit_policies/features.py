@@ -657,7 +657,7 @@ def fit_and_materialize_stage3_pipeline(cfg: ProjectConfig | None = None) -> Pat
     art_sha256 = hashlib.sha256(artifact_path.read_bytes()).hexdigest()
 
     manifest = {
-        "stage": "Etapa 3 - Data Preparation & Transform Pattern",
+        "stage": "Stage 3 - Data Preparation & Transform Pattern",
         "status": "READY FOR MODELING",
         "dimensionality": {
             "raw_origination_candidates": len(all_cands),

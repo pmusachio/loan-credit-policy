@@ -1,5 +1,5 @@
 {
-  "stage": "Etapa 2 - Kaggle Ingestion & Split-First Isolation",
+  "stage": "Stage 2 - Kaggle Ingestion & Split-First Isolation",
   "upstream_provenance": {
     "funded_kaggle_slug": "ethon0426/lending-club-20072020q1",
     "funded_local_cache_path": "/Users/pmusachio/.cache/kagglehub/datasets/ethon0426/lending-club-20072020q1/versions/3/Loan_status_2007-2020Q3.gzip",

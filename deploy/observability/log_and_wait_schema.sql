@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Vendor-Neutral ANSI / PostgreSQL / DuckDB DDL:
--- Asynchronous Observer Log-and-Wait & Right-Censoring-Safe CME View (Etapa 6/7)
+-- Asynchronous Observer Log-and-Wait & Right-Censoring-Safe CME View (Stage 6/7)
 -- =============================================================================
 
 CREATE TABLE IF NOT EXISTS predictions_log_and_wait (

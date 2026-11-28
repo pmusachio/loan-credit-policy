@@ -1,5 +1,5 @@
 {
-  "stage": "Etapa 6 - InfraValidator & Cloud-Agnostic Container Readiness",
+  "stage": "Stage 6 - InfraValidator & Cloud-Agnostic Container Readiness",
   "infra_status": "INFRA_BLESSED_READY_FOR_PROGRESSIVE_ROLLOUT",
   "golden_dataset_api_max_skew": 0.0,
   "invalid_schema_http_400_verified": true,

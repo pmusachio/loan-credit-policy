@@ -566,7 +566,7 @@ def run_stage7_monitoring_and_ct(
     )
 
     manifest = {
-        "stage": "Etapa 7 - Monitoring, Drift Forensics, Active Learning & Continuous Training",
+        "stage": "Stage 7 - Monitoring, Drift Forensics, Active Learning & Continuous Training",
         "system_operational_status": (
             "CHALLENGER_PROMOTED_PROGRESSIVE_ROLLOUT"
             if challenger_promoted

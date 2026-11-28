@@ -103,7 +103,7 @@ def run_infra_validation(cfg: ProjectConfig | None = None) -> dict[str, Any]:
         assert r_probe.json()["predictions"][0]["model_version"] == "B2_HEURISTIC_FALLBACK"
 
     report = {
-        "stage": "Etapa 6 - InfraValidator & Cloud-Agnostic Container Readiness",
+        "stage": "Stage 6 - InfraValidator & Cloud-Agnostic Container Readiness",
         "infra_status": "INFRA_BLESSED_READY_FOR_PROGRESSIVE_ROLLOUT",
         "golden_dataset_api_max_skew": max_skew,
         "invalid_schema_http_400_verified": True,

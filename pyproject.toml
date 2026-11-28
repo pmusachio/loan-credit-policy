@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "loans-credit-policies"
 version = "3.0.0"
-description = "Autonomous Credit Underwriting, Causal Risk-Based Pricing (PD/LGD/EAD + Double ML), and Post-COVID Drift & Continuous Training System (Cookiecutter-DS + CRISP-ML(Q))"
+description = "Credit Underwriting Policy, Causal Risk-Based Pricing (PD/LGD/EAD + Double ML), and Longitudinal Drift & Continuous Training System (Cookiecutter-DS + CRISP-ML(Q))"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 license = "MIT"

@@ -39,7 +39,7 @@ def run_pipeline(stages: set[int], force_retrain: bool = False) -> None:
         logging.info("=== [Stage 6/7] Cloud-Agnostic Deployment & InfraValidator ===")
         run_infra_validation(cfg)
     if 7 in stages:
-        logging.info("=== [Stage 7/7] Monitoring, COVID-19 Drift & Continual Training ===")
+        logging.info("=== [Stage 7/7] Monitoring, Longitudinal Drift & Continual Training ===")
         run_stage7_monitoring_and_ct(cfg, force_retrain=force_retrain)
 
 

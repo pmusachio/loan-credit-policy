@@ -767,7 +767,7 @@ def run_stage2_full_diagnostics(cfg: ProjectConfig | None = None) -> Path:
         mech_counts[item["mechanism"]] = mech_counts.get(item["mechanism"], 0) + 1
 
     report = {
-        "stage": "Etapa 2 - Data Understanding Diagnostics",
+        "stage": "Stage 2 - Data Understanding Diagnostics",
         "verdict": "GO PARA ETAPA 3 (DATA PREPARATION)",
         "golden_dataset": {
             "path": str(golden_path.relative_to(cfg.repo_root)),

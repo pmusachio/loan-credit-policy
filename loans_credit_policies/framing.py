@@ -398,7 +398,7 @@ def generate_stage1_business_manifest(cfg: ProjectConfig | None = None) -> Path:
     )
 
     payload = {
-        "stage": "Etapa 1 - Business Understanding",
+        "stage": "Stage 1 - Business Understanding",
         "version": cfg.version,
         "triage_verdict": asdict(verdict),
         "breakeven_parameters": {

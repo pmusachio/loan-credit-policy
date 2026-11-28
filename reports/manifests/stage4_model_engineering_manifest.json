@@ -1,5 +1,5 @@
 {
-  "stage": "Etapa 4 - Model Engineering, SOTA Discovery, Cascade LGD/EAD & Double ML",
+  "stage": "Stage 4 - Model Engineering, SOTA Discovery, Cascade LGD/EAD & Double ML",
   "status": "CANDIDATE READY FOR EVALUATION",
   "d_test_oot_sealed_unread": true,
   "sanity_check_minibatch_logloss": 3.1e-05,
