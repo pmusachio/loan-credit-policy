@@ -262,7 +262,7 @@ ax.set_ylabel("Taxa Mínima Exigida IR_min (% a.a.)")
 ax.set_title("Fronteira Algébrica de Viabilidade Econômica sem Dupla Contagem", fontweight="bold")
 ax.legend()
 plt.tight_layout()
-fig.savefig(FIGURES_DIR / "fig01_ir_min_frontier.png", bbox_inches="tight")
+fig.savefig(FIGURES_DIR / "fig01_ir_min_frontier_dracula.png", bbox_inches="tight")
 plt.show()
 """)
 
@@ -445,7 +445,7 @@ axes[2].set_title("Armadilha de Censura à Direita (2019–2020)", fontweight="b
 axes[2].legend(fontsize=8)
 
 plt.tight_layout()
-fig.savefig(FIGURES_DIR / "fig02_reject_bias_and_censoring.png", bbox_inches="tight")
+fig.savefig(FIGURES_DIR / "fig02_reject_bias_and_censoring_dracula.png", bbox_inches="tight")
 plt.show()
 """)
 
@@ -523,7 +523,7 @@ axes[1].barh(iv_plot["Atributo"], iv_plot["Information Value (IV)"], color=bar_c
 axes[1].set_title("Top 10 Information Value (Laranja = Benchmark Externo Banido de X)", fontweight="bold")
 axes[1].set_xlabel("Information Value (IV)")
 plt.tight_layout()
-fig.savefig(FIGURES_DIR / "fig03_temporal_and_iv.png", bbox_inches="tight")
+fig.savefig(FIGURES_DIR / "fig03_temporal_and_iv_dracula.png", bbox_inches="tight")
 plt.show()
 """)
 
@@ -821,7 +821,7 @@ axes[1].set_title("Maior Peso IPW Concentrado na Fronteira Subprime (FICO 660–
 axes[1].set_xlabel("FICO Médio na Originação")
 axes[1].set_ylabel("Peso Contrafactual IPW")
 plt.tight_layout()
-fig.savefig(FIGURES_DIR / "fig04_ipw_weights.png", bbox_inches="tight")
+fig.savefig(FIGURES_DIR / "fig04_ipw_weights_dracula.png", bbox_inches="tight")
 plt.show()
 """)
 
@@ -1109,7 +1109,7 @@ axes[1].set_xlabel("Corte Máximo de PD Tolerado (%)")
 axes[1].set_ylabel("PnL Realizado Acumulado em D_cal_2 (US$ Milhões)")
 axes[1].legend()
 plt.tight_layout()
-fig.savefig(FIGURES_DIR / "fig05_calibration_and_tau.png", bbox_inches="tight")
+fig.savefig(FIGURES_DIR / "fig05_calibration_and_tau_dracula.png", bbox_inches="tight")
 plt.show()
 """)
 
@@ -1336,7 +1336,7 @@ axes[1, 1].set_title("Curva 1D ALE: Endividamento DTI (%) -> Efeito Marginal em 
 axes[1, 1].set_xlabel("DTI (%)")
 
 plt.tight_layout()
-fig.savefig(FIGURES_DIR / "fig06_shap_ale_calibration_oot.png", bbox_inches="tight")
+fig.savefig(FIGURES_DIR / "fig06_shap_ale_calibration_oot_dracula.png", bbox_inches="tight")
 plt.show()
 """)
 
@@ -1432,23 +1432,31 @@ rating_breakdown = (
 )
 display(rating_breakdown)
 
-# Gráfico: Fronteira Eficiente de PnL Realizado + Desempenho por Rating Interno
-order_roi = np.argsort(-econ_oot["expected_roi_annual"])
-cum_pct = (np.arange(1, len(y_oot) + 1) / len(y_oot)) * 100
-cum_pnl_champ = np.cumsum(pnl_real_oot[order_roi]) / 1e6
-order_b2b = np.argsort(p_oot_b2b)
-cum_pnl_b2b = np.cumsum(pnl_real_oot[order_b2b]) / 1e6
-opt_k = int(np.argmax(cum_pnl_champ))
+# Gráfico: Escada de Políticas Acumuladas (A -> E) vs. Política Recomendada + Aderência por Rating
+pol_pcts, pol_pnls, pol_tags = [], [], []
+for k_idx, tag in enumerate(["Política A", "Política A–B", "Política A–C", "Política A–D", "Política A–E (100%)"], start=1):
+    m_cum = np.asarray(oot_ratings.isin(r_labels[:k_idx]), dtype=bool)
+    pol_pcts.append(float(m_cum.mean() * 100))
+    pol_pnls.append(float(pnl_real_oot[m_cum].sum()) / 1e6)
+    pol_tags.append(tag)
 
-fig, axes = plt.subplots(1, 2, figsize=(15.0, 4.4))
-axes[0].plot(cum_pct, cum_pnl_champ, lw=2.4, color="#50fa7b", label="Ordenado por ROI Esperado (Champion Autônomo)")
-axes[0].plot(cum_pct, cum_pnl_b2b, lw=1.9, ls="--", color="#bd93f9", label="Ordenado pelo Grade Proprietário LC (B2b)")
-axes[0].axvline(cum_pct[opt_k], color="#f1fa8c", ls=":", lw=1.9, label=f"Pico Ótimo = {cum_pct[opt_k]:.1f}% (+US$ {cum_pnl_champ[opt_k]:.1f}M)")
+rec_pct = float((~reject_oot).mean() * 100)
+rec_pnl = float(pnl_real_oot[~reject_oot].sum()) / 1e6
+
+fig, axes = plt.subplots(1, 2, figsize=(15.2, 4.5))
+axes[0].plot(pol_pcts, pol_pnls, "o--", lw=2.1, color="#bd93f9", label="Corte Puro por Faixa (A → A–B → A–C → A–D → A–E)")
+for px, py, plab in zip(pol_pcts, pol_pnls, ["A", "A–B", "A–C", "A–D", "A–E"]):
+    dy = 8.0 if py >= 0 else -13.0
+    axes[0].annotate(f"{plab} ({py:+.1f}M)", (px, py), textcoords="offset points", xytext=(0, dy), ha="center", fontsize=8.0, color="#f8f8f2")
+axes[0].scatter([rec_pct], [rec_pnl], s=130, color="#50fa7b", edgecolor="#f1fa8c", linewidth=1.8, zorder=6, label=f"Nossa Política ({rec_pct:.1f}% aprov. | +US$ {rec_pnl:.2f}M)")
+axes[0].axvline(rec_pct, color="#50fa7b", ls=":", lw=1.6, alpha=0.85)
 axes[0].axhline(0.0, color="#6272a4", lw=1.1, ls="--")
-axes[0].set_title("Fronteira Eficiente de Lucro Líquido Realizado no Holdout 2017", fontweight="bold")
+axes[0].set_ylim(-160, 42)
+axes[0].set_xlim(15, 106)
+axes[0].set_title("Escada de Políticas (A → E) vs. Política Recomendada no Holdout 2017", fontweight="bold")
 axes[0].set_xlabel("% da Safra Aprovada")
-axes[0].set_ylabel("PnL Líquido Realizado Acumulado (US$ Milhões)")
-axes[0].legend(fontsize=8.3)
+axes[0].set_ylabel("PnL Líquido Realizado (US$ Milhões)")
+axes[0].legend(loc="lower left", fontsize=8.3)
 
 x_r = np.arange(len(rating_breakdown))
 axes[1].bar(x_r - 0.18, rating_breakdown["PD_Predita_Media"], width=0.35, color="#8be9fd", label="PD Média Predita (%)")
@@ -1458,7 +1466,7 @@ axes[1].set_xticklabels(rating_breakdown.index, rotation=18, ha="right")
 axes[1].set_title("Aderência Monotônica por Rating Interno (A -> E) em D_test_oot", fontweight="bold")
 axes[1].legend()
 plt.tight_layout()
-fig.savefig(FIGURES_DIR / "fig07_efficient_frontier_and_ratings.png", bbox_inches="tight")
+fig.savefig(FIGURES_DIR / "fig07_efficient_frontier_and_ratings_dracula.png", bbox_inches="tight")
 plt.show()
 """)
 
@@ -1597,7 +1605,7 @@ ax_t.set_ylabel("% Prazo 60m", color="#ff79c6")
 ax_t.tick_params(axis="y", colors="#ff79c6")
 
 plt.tight_layout()
-fig.savefig(FIGURES_DIR / "fig08_quarterly_regime_shift.png", bbox_inches="tight")
+fig.savefig(FIGURES_DIR / "fig08_quarterly_regime_shift_dracula.png", bbox_inches="tight")
 plt.show()
 """)
 
@@ -1743,7 +1751,7 @@ axes[1].set_xticklabels(drift_summary_tbl.index)
 axes[1].set_title("Governança Anti-Alert-Fatigue (Benjamini-Yekutieli FDR × SHAP)", fontweight="bold")
 axes[1].legend()
 plt.tight_layout()
-fig.savefig(FIGURES_DIR / "fig09_multivariate_drift_and_shap_filter.png", bbox_inches="tight")
+fig.savefig(FIGURES_DIR / "fig09_multivariate_drift_and_shap_filter_dracula.png", bbox_inches="tight")
 plt.show()
 """)
 
@@ -1841,7 +1849,7 @@ axes[1].axhline(0.0, color="#6272a4", lw=1.1)
 axes[1].set_title("Variação de Log-Loss (Challenger - Champion): Adaptação vs. Memória", fontweight="bold")
 axes[1].legend()
 plt.tight_layout()
-fig.savefig(FIGURES_DIR / "fig10_continual_training_champion_vs_challenger.png", bbox_inches="tight")
+fig.savefig(FIGURES_DIR / "fig10_continual_training_dracula.png", bbox_inches="tight")
 plt.show()
 """)
 
